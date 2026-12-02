@@ -662,3 +662,45 @@ function iflynepal_package_altitude_axis_step( $span ) {
 
 	return (int) end( $candidates );
 }
+
+/**
+ * The photographs of a package page, worked out once for every part that needs
+ * them.
+ *
+ * The featured image is the lead photograph and the gallery is the rest, kept
+ * as one list so the count, the lightbox and the "view all" button all agree
+ * without being told about each other.
+ *
+ * The map image opens in the same lightbox as the gallery but is not one of
+ * "the photographs" the gallery counts itself by: its aria-labels and its
+ * "View all N photos" button read 'photos', and a map graphic inflating that
+ * count would advertise more trip photos than the grid shows. So the lightbox
+ * gets a second, longer list of its own, and only the packing-and-map tile
+ * points at the extra slot on the end of it.
+ *
+ * @since 1.0.0
+ *
+ * @param int $post_id Package.
+ * @return array{lead: int, photos: int[], lightbox: int[], map_index: int|false} 'lead' is the featured image ID, 'map_index' the map's slot in 'lightbox'.
+ */
+function iflynepal_package_photo_set( $post_id ) {
+	$post_id = (int) $post_id;
+	$lead    = (int) get_post_thumbnail_id( $post_id );
+	$photos  = array_values( array_unique( array_filter( array_merge( array( $lead ), iflynepal_package_gallery( $post_id ) ) ) ) );
+
+	$lightbox  = $photos;
+	$map_image = absint( iflynepal_package_field( $post_id, 'map_image' ) );
+	$map_index = false;
+
+	if ( $map_image ) {
+		$lightbox  = array_values( array_unique( array_filter( array_merge( $lightbox, array( $map_image ) ) ) ) );
+		$map_index = array_search( $map_image, $lightbox, true );
+	}
+
+	return array(
+		'lead'      => $lead,
+		'photos'    => $photos,
+		'lightbox'  => $lightbox,
+		'map_index' => $map_index,
+	);
+}
