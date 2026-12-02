@@ -76,8 +76,8 @@ add_action( 'elementor/widgets/register', 'iflynepal_booking_elementor_register_
 /**
  * Adds "Edit with Elementor" to the admin bar on the package archives.
  *
- * Only for people who may change the site's templates, since the first click
- * creates one.
+ * Only for people who may use Elementor on the archives (editors and administrators,
+ * see iflynepal_booking_elementor_capability()), since the first click creates one.
  *
  * @since 1.0.0
  *
@@ -85,7 +85,7 @@ add_action( 'elementor/widgets/register', 'iflynepal_booking_elementor_register_
  * @return void
  */
 function iflynepal_booking_elementor_admin_bar( $admin_bar ) {
-	if ( is_admin() || ! current_user_can( 'edit_theme_options' ) || ! iflynepal_booking_elementor_ready() ) {
+	if ( is_admin() || ! iflynepal_booking_elementor_user_can() || ! iflynepal_booking_elementor_ready() ) {
 		return;
 	}
 
@@ -126,7 +126,7 @@ add_action( 'admin_bar_menu', 'iflynepal_booking_elementor_admin_bar', 81 );
  * @return void
  */
 function iflynepal_booking_elementor_handle_edit() {
-	if ( ! current_user_can( 'edit_theme_options' ) ) {
+	if ( ! iflynepal_booking_elementor_user_can() ) {
 		wp_die( esc_html__( 'You are not allowed to edit this template.', 'iflynepal' ), '', array( 'response' => 403 ) );
 	}
 
@@ -358,13 +358,13 @@ function iflynepal_booking_elementor_close_main() {
 add_action( 'elementor/theme/after_do_archive', 'iflynepal_booking_elementor_close_main' );
 
 /**
- * Keeps an archive's template to the people who may change the site's templates.
+ * Keeps an archive's template to the people who may use Elementor on it.
  *
- * Creating one is limited to administrators (see iflynepal_booking_elementor_handle_edit()),
+ * Creating one needs iflynepal_booking_elementor_capability() (see iflynepal_booking_elementor_handle_edit()),
  * but Elementor itself lets anyone who can edit posts open a template in its
  * editor once it exists, and the template is a public archive. So editing or
- * deleting one of these templates needs the same capability as creating it.
- * Pages are not touched: editors still edit those.
+ * deleting one of these templates needs the same capability as creating it, which keeps authors and contributors out.
+ * Pages are not touched.
  *
  * @since 1.0.0
  *
@@ -383,7 +383,7 @@ function iflynepal_booking_elementor_restrict_template_caps( $caps, $cap, $user_
 		return $caps;
 	}
 
-	if ( ! user_can( $user_id, 'edit_theme_options' ) ) {
+	if ( ! user_can( $user_id, iflynepal_booking_elementor_capability() ) ) {
 		$caps[] = 'do_not_allow';
 	}
 

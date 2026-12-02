@@ -428,18 +428,18 @@ add_action( 'wp_enqueue_scripts', 'iflynepal_booking_elementor_package_css', 21 
 /**
  * Whether the current user may open packages in Elementor.
  *
- * A package page hosts the booking and enquiry forms and the payment buttons,
- * and Elementor can put any HTML or script on it, so only people who may change
- * the site's templates get the editor on packages. Everyone who may edit a
- * package keeps editing its fields as before, and the page renders the same for
- * visitors either way.
+ * Editors and administrators (see iflynepal_booking_elementor_capability()). A
+ * package page hosts the booking and enquiry forms and the payment buttons, and
+ * Elementor can put any HTML or script on it, so authors and contributors are
+ * left out. Everyone who may edit a package keeps editing its fields as before,
+ * and the page renders the same for visitors either way.
  *
  * @since 1.0.0
  *
  * @return bool
  */
 function iflynepal_booking_elementor_package_user_can() {
-	return current_user_can( 'edit_theme_options' );
+	return iflynepal_booking_elementor_user_can();
 }
 
 /**
@@ -460,7 +460,7 @@ function iflynepal_booking_elementor_package_guard_editor() {
 	}
 
 	if ( ! iflynepal_booking_elementor_package_user_can() ) {
-		wp_die( esc_html__( 'Only administrators can edit a package with Elementor.', 'iflynepal' ), '', array( 'response' => 403 ) );
+		wp_die( esc_html__( 'You are not allowed to edit a package with Elementor.', 'iflynepal' ), '', array( 'response' => 403 ) );
 	}
 }
 add_action( 'load-post.php', 'iflynepal_booking_elementor_package_guard_editor', 1 );
@@ -478,7 +478,7 @@ add_action( 'load-post.php', 'iflynepal_booking_elementor_package_guard_editor',
  */
 function iflynepal_booking_elementor_package_guard_save( $document ) {
 	if ( IFLYNEPAL_PACKAGE_POST_TYPE === get_post_type( $document->get_main_id() ) && ! iflynepal_booking_elementor_package_user_can() ) {
-		throw new \Exception( esc_html__( 'Only administrators can edit a package with Elementor.', 'iflynepal' ) );
+		throw new \Exception( esc_html__( 'You are not allowed to edit a package with Elementor.', 'iflynepal' ) );
 	}
 }
 add_action( 'elementor/document/before_save', 'iflynepal_booking_elementor_package_guard_save' );

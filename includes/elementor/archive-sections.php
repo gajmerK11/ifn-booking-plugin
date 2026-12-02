@@ -266,3 +266,39 @@ function iflynepal_booking_elementor_current_term() {
 function iflynepal_booking_elementor_is_template_preview() {
 	return is_singular( 'elementor_library' ) && '' !== iflynepal_booking_elementor_template_target( get_queried_object_id() );
 }
+
+/**
+ * The capability that lets someone use Elementor on the package archives and the
+ * single package pages: opening them in the editor, creating an archive's
+ * template, and saving.
+ *
+ * Editors, and administrators above them, by default. That is the role that edits
+ * the site's content; authors and contributors are left out. A site that wants
+ * it tighter or looser changes it with the filter.
+ *
+ * @since 1.0.0
+ *
+ * @return string Capability name.
+ */
+function iflynepal_booking_elementor_capability() {
+	/**
+	 * Filters the capability that allows Elementor on package archives and packages.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $capability Capability name. Default 'edit_others_posts'.
+	 */
+	return (string) apply_filters( 'iflynepal_booking_elementor_capability', 'edit_others_posts' );
+}
+
+/**
+ * Whether the current user may use Elementor on the package archives and the
+ * single package pages.
+ *
+ * @since 1.0.0
+ *
+ * @return bool
+ */
+function iflynepal_booking_elementor_user_can() {
+	return current_user_can( iflynepal_booking_elementor_capability() );
+}
