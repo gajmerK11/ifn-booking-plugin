@@ -91,6 +91,10 @@ require_once IFLYNEPAL_BOOKING_DIR . 'includes/frontend/homepage-reasons.php';
 require_once IFLYNEPAL_BOOKING_DIR . 'includes/frontend/type-explorer.php';
 require_once IFLYNEPAL_BOOKING_DIR . 'includes/frontend/homepage-trip-finder.php';
 
+// Elementor editing for the package archives. Inert unless Elementor Pro is active.
+require_once IFLYNEPAL_BOOKING_DIR . 'includes/elementor/archive-sections.php';
+require_once IFLYNEPAL_BOOKING_DIR . 'includes/elementor/archive-template.php';
+
 /*
  * The settings come before the enquiry pieces and before anything that renders:
  * the WhatsApp link the templates ask for is built from them.

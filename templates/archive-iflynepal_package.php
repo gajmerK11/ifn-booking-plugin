@@ -27,81 +27,19 @@
 
 defined( 'ABSPATH' ) || exit;
 
-/*
- * The loop WordPress has already run for this archive is deliberately unused.
- * It is paginated, capped at the site's posts-per-page and ordered by date,
- * none of which this page wants: the bands are per type, three each, and the
- * "rest" is reached through the button rather than through page 2. Querying per
- * type is the only way to know a type has nothing and leave its band out.
- */
-$iflynepal_sections = array();
-
-foreach ( iflynepal_explore_top_level_types() as $iflynepal_type ) {
-	$iflynepal_found = iflynepal_explore_packages_for_term( $iflynepal_type->term_id, IFLYNEPAL_EXPLORE_CARDS_PER_TYPE );
-
-	if ( $iflynepal_found ) {
-		$iflynepal_sections[] = array(
-			'term'     => $iflynepal_type,
-			'packages' => $iflynepal_found,
-		);
-	}
-}
-
 get_header();
 ?>
 
 <main id="main" class="iflynepal-archive iflynepal-archive--all">
 	<?php
 	/*
-	 * The hero, which is the theme's — its markup, its copy and the Customizer
-	 * section behind it (Appearance > Customize > Packages Archive) all live
-	 * there, and this template only says where on the page it goes. Same
-	 * component as every other hero on the site, so the theme's hero.js docks
-	 * the header over it exactly as it does elsewhere.
-	 *
-	 * Guarded on the function, not on the theme's name: under any other theme
-	 * the page simply opens on its first band, which is the pale title band
-	 * this replaced and a correct page either way.
+	 * The hero and the bands are parts of their own, so the Elementor widgets
+	 * print exactly what this page does. See parts/archive/all-hero.php and
+	 * parts/archive/all-bands.php for what each one draws and why.
 	 */
-	if ( function_exists( 'iflynepal_the_packages_hero' ) ) {
-		iflynepal_the_packages_hero();
-	} else {
-		?>
-		<section class="iflynepal-section iflynepal-section--mist" data-iflynepal-fade>
-			<div class="iflynepal-container">
-				<div class="iflynepal-section-head iflynepal-section-head--center">
-					<span class="iflynepal-eyebrow"><?php echo esc_html( iflynepal_pkg_t( 'Everything we run' ) ); ?></span>
-					<h1><?php post_type_archive_title(); ?></h1>
-					<p class="iflynepal-lead"><?php echo esc_html( iflynepal_pkg_t( 'Every kind of trip we run, a few from each. Open any one to see the whole list.' ) ); ?></p>
-				</div>
-			</div>
-		</section>
-		<?php
-	}
+	iflynepal_booking_get_part( 'parts/archive/all-hero' );
+	iflynepal_booking_get_part( 'parts/archive/all-bands' );
 	?>
-
-	<?php if ( $iflynepal_sections ) : ?>
-		<?php
-		foreach ( $iflynepal_sections as $iflynepal_index => $iflynepal_section ) {
-			iflynepal_explore_the_type_section( $iflynepal_section['term'], $iflynepal_section['packages'], $iflynepal_index );
-		}
-		?>
-	<?php else : ?>
-		<?php
-		/*
-		 * Nothing published anywhere. Not the explore page's "nothing matches"
-		 * notice, which offers a link to this page — the one the visitor is
-		 * already on.
-		 */
-		?>
-		<section class="iflynepal-section" data-iflynepal-fade>
-			<div class="iflynepal-container">
-				<div class="iflynepal-section-head iflynepal-section-head--center">
-					<p class="iflynepal-lead"><?php echo esc_html( iflynepal_pkg_t( 'No packages have been published yet.' ) ); ?></p>
-				</div>
-			</div>
-		</section>
-	<?php endif; ?>
 </main>
 
 <?php

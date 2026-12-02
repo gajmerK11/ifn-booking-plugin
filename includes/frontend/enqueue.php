@@ -47,7 +47,8 @@ function iflynepal_booking_is_package_template() {
  * @return void
  */
 function iflynepal_booking_enqueue_catalogue_styles() {
-	if ( ! iflynepal_booking_is_package_template() ) {
+	// The Elementor editor draws a package archive template as a post of its own, so it is asked about separately.
+	if ( ! iflynepal_booking_is_package_template() && ! iflynepal_booking_elementor_is_template_preview() ) {
 		return;
 	}
 
