@@ -432,7 +432,7 @@ add_action( 'wp_enqueue_scripts', 'iflynepal_booking_elementor_preview_visible',
  * @return string[]
  */
 function iflynepal_booking_elementor_style_order( $handles ) {
-	if ( ! in_array( 'elementor-frontend', $handles, true ) ) {
+	if ( ! in_array( 'elementor-frontend', $handles, true ) || ! iflynepal_booking_elementor_is_our_request() ) {
 		return $handles;
 	}
 

@@ -123,8 +123,85 @@ function iflynepal_booking_package_renders_elementor( $post_id = 0 ) {
 
 	$document = $plugin->documents->get( $post_id );
 
-	return $document && $document->is_built_with_elementor();
+	// Built with Elementor AND saved with content: a package that only carries the
+	// edit-mode flag (opened once, never saved) keeps its plain page.
+	return $document && $document->is_built_with_elementor() && iflynepal_booking_elementor_has_saved_layout( $post_id );
 }
+
+/**
+ * Whether a post has Elementor content stored of its own.
+ *
+ * The pre-filled starting layout is only ever handed out while someone is
+ * editing, so on the live site this reads what was really saved.
+ *
+ * @since 1.0.0
+ *
+ * @param int $post_id Post ID.
+ * @return bool
+ */
+function iflynepal_booking_elementor_has_saved_layout( $post_id ) {
+	$stored = get_post_meta( (int) $post_id, '_elementor_data', true );
+
+	return ! empty( is_string( $stored ) ? json_decode( $stored, true ) : $stored );
+}
+
+/**
+ * Whether the current request is someone using the Elementor editor on a post.
+ *
+ * The editor itself, its preview frame, or its AJAX calls, by a user who may
+ * edit that post. Nothing a visitor does counts.
+ *
+ * @since 1.0.0
+ *
+ * @param int $post_id Post ID (a revision is fine).
+ * @return bool
+ */
+function iflynepal_booking_elementor_is_editing( $post_id ) {
+	if ( ! is_user_logged_in() || ! current_user_can( 'edit_post', (int) $post_id ) ) {
+		return false;
+	}
+
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- only reads which Elementor screen is asked for; the editor does its own checks.
+	$action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : '';
+
+	return 'elementor' === $action
+		|| isset( $_GET['elementor-preview'] )
+		|| ( wp_doing_ajax() && 'elementor_ajax' === $action );
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
+}
+
+/**
+ * Whether the current front-end request is one the plugin's Elementor support
+ * is drawing: a package built in Elementor, a package archive drawn from an
+ * Elementor template, or the editor's view of one of those templates.
+ *
+ * The plugin's stylesheet changes for Elementor are limited to these requests,
+ * so any other page built in Elementor is left as it was.
+ *
+ * @since 1.0.0
+ *
+ * @return bool
+ */
+function iflynepal_booking_elementor_is_our_request() {
+	if ( is_singular( IFLYNEPAL_PACKAGE_POST_TYPE ) ) {
+		return iflynepal_booking_package_renders_elementor();
+	}
+
+	return '' !== iflynepal_booking_elementor_request_target() || iflynepal_booking_elementor_is_template_preview();
+}
+
+/**
+ * Tells the theme that its Elementor style support covers this request too.
+ *
+ * @since 1.0.0
+ *
+ * @param bool $ours Whether the theme already covers the request.
+ * @return bool
+ */
+function iflynepal_booking_elementor_tell_theme( $ours ) {
+	return $ours || iflynepal_booking_elementor_is_our_request();
+}
+add_filter( 'iflynepal_elementor_is_our_request', 'iflynepal_booking_elementor_tell_theme' );
 
 /**
  * Registers the panel category the package sections are listed under.
@@ -298,7 +375,8 @@ function iflynepal_booking_elementor_package_seed( $value, $object_id, $meta_key
 	$parent_id  = wp_is_post_revision( $object_id );
 	$package_id = $parent_id ? $parent_id : (int) $object_id;
 
-	if ( IFLYNEPAL_PACKAGE_POST_TYPE !== get_post_type( $package_id ) ) {
+	// Only for packages, and only while someone is editing: visitors and the live page see what was saved.
+	if ( IFLYNEPAL_PACKAGE_POST_TYPE !== get_post_type( $package_id ) || ! iflynepal_booking_elementor_is_editing( $package_id ) ) {
 		return $value;
 	}
 
