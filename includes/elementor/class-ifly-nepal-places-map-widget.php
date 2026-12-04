@@ -118,6 +118,8 @@ class IFly_Nepal_Places_Map_Widget extends \Elementor\Widget_Base {
 			'plain'     => __( 'Plain', 'iflynepal' ),
 			'contours'  => __( 'Contour lines', 'iflynepal' ),
 			'mountains' => __( 'Mountains', 'iflynepal' ),
+			'ridges'    => __( 'Layered ridges', 'iflynepal' ),
+			'dots'      => __( 'Dot grid', 'iflynepal' ),
 		);
 	}
 
@@ -347,7 +349,60 @@ class IFly_Nepal_Places_Map_Widget extends \Elementor\Widget_Base {
 				'type'        => $controls::SELECT,
 				'options'     => $this->backdrops(),
 				'default'     => 'contours',
-				'description' => __( 'The covered area around Nepal. Contours and Mountains also add a soft glow along the border.', 'iflynepal' ),
+				'description' => __( 'The covered area around Nepal. Every choice except Plain also adds a soft glow along the border.', 'iflynepal' ),
+			)
+		);
+
+		$this->add_control(
+			'backdrop_shade',
+			array(
+				'label'        => __( 'Soft shade toward the map edges', 'iflynepal' ),
+				'type'         => $controls::SWITCHER,
+				'return_value' => 'yes',
+			)
+		);
+
+		$this->add_control(
+			'backdrop_lettering',
+			array(
+				'label'        => __( 'Faint lettering in the backdrop', 'iflynepal' ),
+				'type'         => $controls::SWITCHER,
+				'return_value' => 'yes',
+			)
+		);
+
+		$this->add_control(
+			'lettering_text',
+			array(
+				'label'     => __( 'Lettering', 'iflynepal' ),
+				'type'      => $controls::TEXT,
+				'default'   => 'NEPAL',
+				'condition' => array( 'backdrop_lettering' => 'yes' ),
+			)
+		);
+
+		$this->add_control(
+			'compass',
+			array(
+				'label'        => __( 'Compass mark', 'iflynepal' ),
+				'type'         => $controls::SWITCHER,
+				'return_value' => 'yes',
+			)
+		);
+
+		$this->add_control(
+			'compass_corner',
+			array(
+				'label'     => __( 'Compass corner', 'iflynepal' ),
+				'type'      => $controls::SELECT,
+				'options'   => array(
+					'tl' => __( 'Top left', 'iflynepal' ),
+					'tr' => __( 'Top right', 'iflynepal' ),
+					'bl' => __( 'Bottom left', 'iflynepal' ),
+					'br' => __( 'Bottom right', 'iflynepal' ),
+				),
+				'default'   => 'tl',
+				'condition' => array( 'compass' => 'yes' ),
 			)
 		);
 
@@ -497,6 +552,15 @@ class IFly_Nepal_Places_Map_Widget extends \Elementor\Widget_Base {
 		);
 
 		$this->add_control(
+			'shade_color',
+			array(
+				'label'     => __( 'Edge shade colour', 'iflynepal' ),
+				'type'      => $controls::COLOR,
+				'selectors' => array( '{{WRAPPER}} .ifn-places-map' => '--ifn-shade: {{VALUE}};' ),
+			)
+		);
+
+		$this->add_control(
 			'map_radius',
 			array(
 				'label'      => __( 'Map corner radius', 'iflynepal' ),
@@ -614,6 +678,10 @@ class IFly_Nepal_Places_Map_Widget extends \Elementor\Widget_Base {
 		$side        = ( isset( $settings['map_side'] ) && 'right' === $settings['map_side'] ) ? 'right' : 'left';
 		$tone        = ( isset( $settings['map_tone'] ) && 'dark' === $settings['map_tone'] ) ? 'dark' : 'light';
 		$backdrop    = isset( $settings['backdrop'], $this->backdrops()[ $settings['backdrop'] ] ) ? $settings['backdrop'] : 'contours';
+		$shade       = isset( $settings['backdrop_shade'] ) && 'yes' === $settings['backdrop_shade'];
+		$lettering   = ( isset( $settings['backdrop_lettering'] ) && 'yes' === $settings['backdrop_lettering'] ) ? trim( (string) $settings['lettering_text'] ) : '';
+		$compass     = isset( $settings['compass'] ) && 'yes' === $settings['compass'];
+		$corner      = ( isset( $settings['compass_corner'] ) && in_array( $settings['compass_corner'], array( 'tl', 'tr', 'bl', 'br' ), true ) ) ? $settings['compass_corner'] : 'tl';
 		$eyebrow     = trim( (string) $settings['eyebrow'] );
 		$heading     = trim( (string) $settings['heading'] );
 
@@ -633,6 +701,7 @@ class IFly_Nepal_Places_Map_Widget extends \Elementor\Widget_Base {
 			'marker'      => $marker,
 			'tone'        => $tone,
 			'backdrop'    => $backdrop,
+			'lettering'   => $lettering,
 			'tiles'       => $tiles,
 			'attribution' => $credit,
 			'places'      => array(),
@@ -653,9 +722,17 @@ class IFly_Nepal_Places_Map_Widget extends \Elementor\Widget_Base {
 
 		$label = '' !== $heading ? $heading : __( 'Map of Nepal with the places listed beside it', 'iflynepal' );
 
-		printf( '<div class="ifn-places-map ifn-places-map--map-%1$s ifn-places-map--%2$s ifn-places-map--backdrop-%3$s">', esc_attr( $side ), esc_attr( $marker ), esc_attr( $backdrop ) );
+		printf( '<div class="ifn-places-map ifn-places-map--map-%1$s ifn-places-map--%2$s ifn-places-map--backdrop-%3$s%4$s">', esc_attr( $side ), esc_attr( $marker ), esc_attr( $backdrop ), $shade ? ' ifn-places-map--shade' : '' );
 
 		echo '<div class="ifn-places-map__map-wrap">';
+
+		if ( $compass ) {
+			printf(
+				'<div class="ifn-places-map__compass ifn-places-map__compass--%s" aria-hidden="true"><svg viewBox="0 -8 64 72" width="56" height="62" focusable="false"><circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M32 8 L38 32 L32 28 L26 32 Z" fill="currentColor"/><path d="M32 56 L26 32 L32 36 L38 32 Z" fill="currentColor" opacity=".35"/><text x="32" y="3" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">N</text></svg></div>',
+				esc_attr( $corner )
+			);
+		}
+
 		printf(
 			'<div class="ifn-places-map__map ifn-places-map__map--%1$s" role="region" aria-label="%2$s" data-config="%3$s"><noscript><p class="ifn-places-map__note">%4$s</p></noscript></div>',
 			esc_attr( $tone ),

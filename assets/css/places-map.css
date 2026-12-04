@@ -10,6 +10,7 @@
 	--ifn-mask: #f4f5f2;
 	--ifn-border: #8a94a3;
 	--ifn-contour: rgba(31, 42, 68, 0.13);
+	--ifn-shade: rgba(31, 42, 68, 0.22);
 
 	display: grid;
 	grid-template-columns: 1.6fr 1fr;
@@ -52,6 +53,54 @@
 
 .ifn-places-map__map--dark .leaflet-tile-pane {
 	filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.7);
+}
+
+/* Soft shade toward the map edges. */
+.ifn-places-map--shade .ifn-places-map__map::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 500;
+	pointer-events: none;
+	background: radial-gradient(ellipse at center, transparent 55%, var(--ifn-shade) 100%);
+}
+
+/* Compass mark in one corner of the map. */
+.ifn-places-map__map-wrap {
+	position: relative;
+}
+
+.ifn-places-map__compass {
+	position: absolute;
+	z-index: 600;
+	width: 56px;
+	color: var(--ifn-border);
+	opacity: 0.85;
+	pointer-events: none;
+}
+
+.ifn-places-map__compass svg {
+	display: block;
+}
+
+.ifn-places-map__compass--tl {
+	top: 14px;
+	left: 14px;
+}
+
+.ifn-places-map__compass--tr {
+	top: 14px;
+	right: 14px;
+}
+
+.ifn-places-map__compass--bl {
+	bottom: 30px;
+	left: 14px;
+}
+
+.ifn-places-map__compass--br {
+	bottom: 30px;
+	right: 14px;
 }
 
 .ifn-places-map__eyebrow {
