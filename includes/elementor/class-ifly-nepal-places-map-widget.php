@@ -109,6 +109,19 @@ class IFly_Nepal_Places_Map_Widget extends \Elementor\Widget_Base {
 	}
 
 	/**
+	 * Backdrops for the area outside Nepal.
+	 *
+	 * @return array<string,string>
+	 */
+	private function backdrops() {
+		return array(
+			'plain'     => __( 'Plain', 'iflynepal' ),
+			'contours'  => __( 'Contour lines', 'iflynepal' ),
+			'mountains' => __( 'Mountains', 'iflynepal' ),
+		);
+	}
+
+	/**
 	 * Sides a pin's label can sit on.
 	 *
 	 * @return array<string,string>
@@ -328,6 +341,17 @@ class IFly_Nepal_Places_Map_Widget extends \Elementor\Widget_Base {
 		);
 
 		$this->add_control(
+			'backdrop',
+			array(
+				'label'       => __( 'Backdrop outside Nepal', 'iflynepal' ),
+				'type'        => $controls::SELECT,
+				'options'     => $this->backdrops(),
+				'default'     => 'contours',
+				'description' => __( 'The covered area around Nepal. Contours and Mountains also add a soft glow along the border.', 'iflynepal' ),
+			)
+		);
+
+		$this->add_control(
 			'tile_url',
 			array(
 				'label'       => __( 'Map tiles address', 'iflynepal' ),
@@ -464,6 +488,15 @@ class IFly_Nepal_Places_Map_Widget extends \Elementor\Widget_Base {
 		);
 
 		$this->add_control(
+			'contour_color',
+			array(
+				'label'     => __( 'Backdrop line colour', 'iflynepal' ),
+				'type'      => $controls::COLOR,
+				'selectors' => array( '{{WRAPPER}} .ifn-places-map' => '--ifn-contour: {{VALUE}};' ),
+			)
+		);
+
+		$this->add_control(
 			'map_radius',
 			array(
 				'label'      => __( 'Map corner radius', 'iflynepal' ),
@@ -580,6 +613,7 @@ class IFly_Nepal_Places_Map_Widget extends \Elementor\Widget_Base {
 		$marker      = ( isset( $settings['marker_style'] ) && 'pin' === $settings['marker_style'] ) ? 'pin' : 'dot';
 		$side        = ( isset( $settings['map_side'] ) && 'right' === $settings['map_side'] ) ? 'right' : 'left';
 		$tone        = ( isset( $settings['map_tone'] ) && 'dark' === $settings['map_tone'] ) ? 'dark' : 'light';
+		$backdrop    = isset( $settings['backdrop'], $this->backdrops()[ $settings['backdrop'] ] ) ? $settings['backdrop'] : 'contours';
 		$eyebrow     = trim( (string) $settings['eyebrow'] );
 		$heading     = trim( (string) $settings['heading'] );
 
@@ -598,6 +632,7 @@ class IFly_Nepal_Places_Map_Widget extends \Elementor\Widget_Base {
 		$config = array(
 			'marker'      => $marker,
 			'tone'        => $tone,
+			'backdrop'    => $backdrop,
 			'tiles'       => $tiles,
 			'attribution' => $credit,
 			'places'      => array(),
@@ -618,7 +653,7 @@ class IFly_Nepal_Places_Map_Widget extends \Elementor\Widget_Base {
 
 		$label = '' !== $heading ? $heading : __( 'Map of Nepal with the places listed beside it', 'iflynepal' );
 
-		printf( '<div class="ifn-places-map ifn-places-map--map-%1$s ifn-places-map--%2$s">', esc_attr( $side ), esc_attr( $marker ) );
+		printf( '<div class="ifn-places-map ifn-places-map--map-%1$s ifn-places-map--%2$s ifn-places-map--backdrop-%3$s">', esc_attr( $side ), esc_attr( $marker ), esc_attr( $backdrop ) );
 
 		echo '<div class="ifn-places-map__map-wrap">';
 		printf(

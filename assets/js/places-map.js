@@ -17,6 +17,81 @@
 		pin: { right: [ 19, -18 ], left: [ -19, -18 ], top: [ 0, -42 ], bottom: [ 0, 4 ] }
 	};
 
+	var SVG_NS = 'http://www.w3.org/2000/svg';
+	var uid = 0;
+
+	// Fine patterns for the area outside Nepal; the lines take their colour from --ifn-contour.
+	var PATTERNS = {
+		contours: {
+			width: 200,
+			height: 140,
+			paths: [
+				'M0 20 C40 0 80 40 120 20 S180 8 200 20',
+				'M0 55 C30 35 90 75 130 52 S178 44 200 55',
+				'M0 92 C45 70 85 112 125 90 S180 82 200 92',
+				'M0 128 C35 108 95 146 135 124 S182 118 200 128'
+			]
+		},
+		mountains: {
+			width: 48,
+			height: 40,
+			paths: [
+				'M2 18 L9 6 L12 11 L16 4 L22 18',
+				'M26 38 L33 26 L36 31 L40 24 L46 38'
+			]
+		}
+	};
+
+	// Puts the chosen pattern on the cover, as a second polygon filled with an SVG pattern.
+	function addBackdrop( map, kind, rings ) {
+		var spec = PATTERNS[ kind ];
+
+		if ( ! spec ) {
+			return;
+		}
+
+		var deco = window.L.polygon( rings, {
+			pane: 'mask',
+			className: 'ifn-places-map__deco',
+			stroke: false,
+			fillOpacity: 1,
+			interactive: false
+		} ).addTo( map );
+		var svg = deco._renderer && deco._renderer._container;
+		var path = deco.getElement();
+
+		if ( ! svg || ! path ) {
+			return;
+		}
+
+		uid++;
+
+		var id = 'ifn-backdrop-' + uid;
+		var defs = document.createElementNS( SVG_NS, 'defs' );
+		var pattern = document.createElementNS( SVG_NS, 'pattern' );
+
+		pattern.setAttribute( 'id', id );
+		pattern.setAttribute( 'patternUnits', 'userSpaceOnUse' );
+		pattern.setAttribute( 'width', spec.width );
+		pattern.setAttribute( 'height', spec.height );
+
+		spec.paths.forEach( function ( d ) {
+			var line = document.createElementNS( SVG_NS, 'path' );
+
+			line.setAttribute( 'd', d );
+			line.setAttribute( 'fill', 'none' );
+			line.setAttribute( 'stroke-width', '1.2' );
+			line.setAttribute( 'stroke-linecap', 'round' );
+			line.setAttribute( 'stroke-linejoin', 'round' );
+			line.setAttribute( 'style', 'stroke:var(--ifn-contour)' );
+			pattern.appendChild( line );
+		} );
+
+		defs.appendChild( pattern );
+		svg.insertBefore( defs, svg.firstChild );
+		path.style.fill = 'url(#' + id + ')';
+	}
+
 	function safeUrl( url ) {
 		return /^(https?:\/\/|\/(?!\/))/i.test( url || '' ) ? url : '';
 	}
@@ -82,13 +157,17 @@
 			map.createPane( 'mask' ).style.zIndex = 450;
 			map.getPane( 'mask' ).style.pointerEvents = 'none';
 
-			L.polygon( [ WORLD, window.iflynepalNepalOutline ], {
+			var rings = [ WORLD, window.iflynepalNepalOutline ];
+
+			L.polygon( rings, {
 				pane: 'mask',
 				className: 'ifn-places-map__mask',
 				stroke: false,
 				fillOpacity: 1,
 				interactive: false
 			} ).addTo( map );
+
+			addBackdrop( map, cfg.backdrop, rings );
 
 			L.polygon( window.iflynepalNepalOutline, {
 				pane: 'mask',

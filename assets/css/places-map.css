@@ -9,6 +9,7 @@
 	--ifn-pin-highlight: #6f8060;
 	--ifn-mask: #f4f5f2;
 	--ifn-border: #8a94a3;
+	--ifn-contour: rgba(31, 42, 68, 0.13);
 
 	display: grid;
 	grid-template-columns: 1.6fr 1fr;
@@ -42,6 +43,11 @@
 .ifn-places-map .ifn-places-map__border {
 	stroke: var(--ifn-border);
 	fill: none;
+}
+
+/* With a backdrop, Nepal also gets a soft glow along its border, so it lifts off the page. */
+.ifn-places-map:not(.ifn-places-map--backdrop-plain) .ifn-places-map__border {
+	filter: drop-shadow(0 0 5px var(--ifn-border));
 }
 
 .ifn-places-map__map--dark .leaflet-tile-pane {
