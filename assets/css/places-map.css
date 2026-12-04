@@ -6,7 +6,10 @@
  */
 .ifn-places-map {
 	--ifn-pin: #b3263e;
-	--ifn-pin-highlight: #6f8060;
+	--ifn-mask: #f4f5f2;
+	--ifn-border: #8a94a3;
+	--ifn-contour: rgba(31, 42, 68, 0.13);
+	--ifn-shade: rgba(31, 42, 68, 0.22);
 
 	display: grid;
 	grid-template-columns: 1.6fr 1fr;
@@ -27,12 +30,76 @@
 	height: 460px;
 	overflow: hidden;
 	border-radius: 18px;
-	background: #e6eae4;
+	background: var(--ifn-mask);
 	z-index: 0;
+}
+
+/* The mask covers everything outside Nepal; it takes the page's colour. */
+.ifn-places-map .ifn-places-map__mask {
+	fill: var(--ifn-mask);
+	fill-opacity: 1;
+}
+
+.ifn-places-map .ifn-places-map__border {
+	stroke: var(--ifn-border);
+	fill: none;
+}
+
+/* With a backdrop, Nepal also gets a soft glow along its border, so it lifts off the page. */
+.ifn-places-map:not(.ifn-places-map--backdrop-plain) .ifn-places-map__border {
+	filter: drop-shadow(0 0 5px var(--ifn-border));
 }
 
 .ifn-places-map__map--dark .leaflet-tile-pane {
 	filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.7);
+}
+
+/* Soft shade toward the map edges. */
+.ifn-places-map--shade .ifn-places-map__map::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 500;
+	pointer-events: none;
+	background: radial-gradient(ellipse at center, transparent 55%, var(--ifn-shade) 100%);
+}
+
+/* Compass mark in one corner of the map. */
+.ifn-places-map__map-wrap {
+	position: relative;
+}
+
+.ifn-places-map__compass {
+	position: absolute;
+	z-index: 600;
+	width: 56px;
+	color: var(--ifn-border);
+	opacity: 0.85;
+	pointer-events: none;
+}
+
+.ifn-places-map__compass svg {
+	display: block;
+}
+
+.ifn-places-map__compass--tl {
+	top: 14px;
+	left: 14px;
+}
+
+.ifn-places-map__compass--tr {
+	top: 14px;
+	right: 14px;
+}
+
+.ifn-places-map__compass--bl {
+	bottom: 30px;
+	left: 14px;
+}
+
+.ifn-places-map__compass--br {
+	bottom: 30px;
+	right: 14px;
 }
 
 .ifn-places-map__eyebrow {
@@ -84,10 +151,6 @@
 	background: var(--ifn-pin);
 }
 
-.ifn-places-map__dot--highlight {
-	background: var(--ifn-pin-highlight);
-}
-
 .ifn-places-map__name a {
 	color: inherit;
 }
@@ -109,12 +172,13 @@
 
 .ifn-places-map__marker--dot span {
 	display: block;
-	width: 18px;
-	height: 18px;
-	border: 2.5px solid #fff;
+	width: 22px;
+	height: 22px;
+	border: 3px solid #fff;
 	border-radius: 50%;
 	background: var(--ifn-pin);
-	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+	box-shadow: 0 0 0 6px rgba(179, 38, 62, 0.28), 0 2px 6px rgba(0, 0, 0, 0.4);
+	box-shadow: 0 0 0 6px color-mix(in srgb, var(--ifn-pin) 28%, transparent), 0 2px 6px rgba(0, 0, 0, 0.4);
 	box-sizing: border-box;
 	transition: transform 0.2s;
 }
@@ -122,13 +186,13 @@
 .ifn-places-map__marker--pin span {
 	position: relative;
 	display: block;
-	width: 24px;
-	height: 24px;
+	width: 28px;
+	height: 28px;
 	margin: 2px;
-	border: 2.5px solid #fff;
+	border: 3px solid #fff;
 	border-radius: 50% 50% 50% 0;
 	background: var(--ifn-pin);
-	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
 	box-sizing: border-box;
 	transform: rotate(-45deg);
 	transform-origin: 50% 50%;
@@ -139,15 +203,11 @@
 	position: absolute;
 	top: 50%;
 	left: 50%;
-	width: 8px;
-	height: 8px;
-	margin: -4px 0 0 -4px;
+	width: 9px;
+	height: 9px;
+	margin: -4.5px 0 0 -4.5px;
 	border-radius: 50%;
 	background: #fff;
-}
-
-.ifn-places-map__marker.is-highlight span {
-	background: var(--ifn-pin-highlight);
 }
 
 .ifn-places-map__marker.is-active span {
@@ -162,25 +222,22 @@
 	cursor: default;
 }
 
+/* The label is a solid badge, so it never reads as part of the map's own text. */
 .leaflet-tooltip.ifn-places-map__label {
-	padding: 0;
+	padding: 4px 10px;
 	border: 0;
-	background: none;
-	box-shadow: none;
-	font-size: 0.78rem;
-	font-weight: 600;
+	border-radius: 999px;
+	background: #fff;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+	font-size: 0.82rem;
+	font-weight: 700;
+	line-height: 1.2;
 	color: #1f2a44;
 	white-space: nowrap;
-	text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff;
 }
 
 .leaflet-tooltip.ifn-places-map__label::before {
 	display: none;
-}
-
-.ifn-places-map__map--dark .leaflet-tooltip.ifn-places-map__label {
-	color: #fff;
-	text-shadow: 0 0 3px #0f1421, 0 0 3px #0f1421, 0 0 3px #0f1421;
 }
 
 @media (max-width: 860px) {
