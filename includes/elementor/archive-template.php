@@ -74,6 +74,30 @@ function iflynepal_booking_elementor_register_widgets( $widgets_manager ) {
 add_action( 'elementor/widgets/register', 'iflynepal_booking_elementor_register_widgets' );
 
 /**
+ * Whether a published Theme Builder template is drawing the archive being viewed.
+ *
+ * Asked of Elementor Pro's own condition matching, so it also covers templates
+ * an administrator made by hand rather than through the admin-bar link.
+ *
+ * @since 1.0.0
+ *
+ * @return bool
+ */
+function iflynepal_booking_elementor_archive_has_template() {
+	if ( ! class_exists( '\ElementorPro\Modules\ThemeBuilder\Module' ) ) {
+		return false;
+	}
+
+	$module = \ElementorPro\Modules\ThemeBuilder\Module::instance();
+
+	if ( ! $module || ! $module->get_conditions_manager() ) {
+		return false;
+	}
+
+	return (bool) $module->get_conditions_manager()->get_documents_for_location( 'archive' );
+}
+
+/**
  * Adds "Edit with Elementor" to the admin bar on the package archives.
  *
  * Only for people who may use Elementor on the archives (editors and administrators,
@@ -92,6 +116,16 @@ function iflynepal_booking_elementor_admin_bar( $admin_bar ) {
 	$target = iflynepal_booking_elementor_request_target();
 
 	if ( '' === $target ) {
+		return;
+	}
+
+	/*
+	 * When a template already draws this archive, Elementor adds its own
+	 * "Edit with Elementor" to the bar and it opens that same template, so a
+	 * second link would only repeat it. This one stays for the first click,
+	 * the one that creates the template.
+	 */
+	if ( iflynepal_booking_elementor_archive_has_template() ) {
 		return;
 	}
 
