@@ -44,6 +44,11 @@
 	fill: none;
 }
 
+/* Muted: pale, half-colour tiles, so the markers are the strongest colour on the map. */
+.ifn-places-map__map--muted .leaflet-tile-pane {
+	filter: grayscale(0.7) saturate(0.7) contrast(0.85) brightness(1.1);
+}
+
 .ifn-places-map__map--dark .leaflet-tile-pane {
 	filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.7);
 }
@@ -122,12 +127,13 @@
 
 .ifn-places-map__marker--dot span {
 	display: block;
-	width: 18px;
-	height: 18px;
-	border: 2.5px solid #fff;
+	width: 22px;
+	height: 22px;
+	border: 3px solid #fff;
 	border-radius: 50%;
 	background: var(--ifn-pin);
-	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+	box-shadow: 0 0 0 6px rgba(179, 38, 62, 0.28), 0 2px 6px rgba(0, 0, 0, 0.4);
+	box-shadow: 0 0 0 6px color-mix(in srgb, var(--ifn-pin) 28%, transparent), 0 2px 6px rgba(0, 0, 0, 0.4);
 	box-sizing: border-box;
 	transition: transform 0.2s;
 }
@@ -135,13 +141,13 @@
 .ifn-places-map__marker--pin span {
 	position: relative;
 	display: block;
-	width: 24px;
-	height: 24px;
+	width: 28px;
+	height: 28px;
 	margin: 2px;
-	border: 2.5px solid #fff;
+	border: 3px solid #fff;
 	border-radius: 50% 50% 50% 0;
 	background: var(--ifn-pin);
-	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
 	box-sizing: border-box;
 	transform: rotate(-45deg);
 	transform-origin: 50% 50%;
@@ -152,9 +158,9 @@
 	position: absolute;
 	top: 50%;
 	left: 50%;
-	width: 8px;
-	height: 8px;
-	margin: -4px 0 0 -4px;
+	width: 9px;
+	height: 9px;
+	margin: -4.5px 0 0 -4.5px;
 	border-radius: 50%;
 	background: #fff;
 }
@@ -175,25 +181,22 @@
 	cursor: default;
 }
 
+/* The label is a solid badge, so it never reads as part of the map's own text. */
 .leaflet-tooltip.ifn-places-map__label {
-	padding: 0;
+	padding: 4px 10px;
 	border: 0;
-	background: none;
-	box-shadow: none;
-	font-size: 0.78rem;
-	font-weight: 600;
+	border-radius: 999px;
+	background: #fff;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+	font-size: 0.82rem;
+	font-weight: 700;
+	line-height: 1.2;
 	color: #1f2a44;
 	white-space: nowrap;
-	text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff;
 }
 
 .leaflet-tooltip.ifn-places-map__label::before {
 	display: none;
-}
-
-.ifn-places-map__map--dark .leaflet-tooltip.ifn-places-map__label {
-	color: #fff;
-	text-shadow: 0 0 3px #0f1421, 0 0 3px #0f1421, 0 0 3px #0f1421;
 }
 
 @media (max-width: 860px) {

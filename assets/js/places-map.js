@@ -13,8 +13,8 @@
 	// A rectangle around the whole world; Nepal is cut out of it to make the mask.
 	var WORLD = [ [ -89, -179 ], [ -89, 179 ], [ 89, 179 ], [ 89, -179 ] ];
 	var OFFSETS = {
-		dot: { right: [ 11, 0 ], left: [ -11, 0 ], top: [ 0, -11 ], bottom: [ 0, 11 ] },
-		pin: { right: [ 14, -17 ], left: [ -14, -17 ], top: [ 0, -36 ], bottom: [ 0, 2 ] }
+		dot: { right: [ 17, 0 ], left: [ -17, 0 ], top: [ 0, -17 ], bottom: [ 0, 17 ] },
+		pin: { right: [ 19, -18 ], left: [ -19, -18 ], top: [ 0, -42 ], bottom: [ 0, 4 ] }
 	};
 
 	function safeUrl( url ) {
@@ -113,8 +113,8 @@
 			var icon = L.divIcon( {
 				className: 'ifn-places-map__marker ifn-places-map__marker--' + style + highlight,
 				html: '<span></span>',
-				iconSize: 'pin' === style ? [ 26, 34 ] : [ 18, 18 ],
-				iconAnchor: 'pin' === style ? [ 13, 34 ] : [ 9, 9 ]
+				iconSize: 'pin' === style ? [ 32, 40 ] : [ 22, 22 ],
+				iconAnchor: 'pin' === style ? [ 16, 36 ] : [ 11, 11 ]
 			} );
 			var marker = L.marker( [ place.lat, place.lng ], {
 				icon: icon,

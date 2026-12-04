@@ -1009,4 +1009,23 @@
 	// Inquire link (fed from the package's own WhatsApp number field).
 	initWaLinkPair('iflynepal_package_page_expert_label', 'iflynepal_package_page_expert_link');
 	initWaLinkPair('iflynepal_package_page_whatsapp_number', 'iflynepal_package_page_inquire_link');
+
+	// A native time input has no way to go back to "nothing" once a time is
+	// set, so each one carries a Clear button. Emptying it posts '', which the
+	// save handler turns into a deleted meta row, hiding the glance entry.
+	document.addEventListener('click', function (event) {
+		var button = event.target.closest ? event.target.closest('[data-iflynepal-time-clear]') : null;
+
+		if (!button) {
+			return;
+		}
+
+		var input = button.parentNode.querySelector('input[type="time"]');
+
+		if (input) {
+			input.value = '';
+			input.dispatchEvent(new Event('input', { bubbles: true }));
+			input.focus();
+		}
+	});
 })();

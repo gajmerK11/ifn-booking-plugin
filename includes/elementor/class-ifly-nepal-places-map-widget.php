@@ -320,10 +320,11 @@ class IFly_Nepal_Places_Map_Widget extends \Elementor\Widget_Base {
 				'label'   => __( 'Map tone', 'iflynepal' ),
 				'type'    => $controls::SELECT,
 				'options' => array(
+					'muted' => __( 'Muted (pale, lets the pins stand out)', 'iflynepal' ),
 					'light' => __( 'Light (OpenStreetMap as it is)', 'iflynepal' ),
 					'dark'  => __( 'Dark (for dark pages)', 'iflynepal' ),
 				),
-				'default' => 'light',
+				'default' => 'muted',
 			)
 		);
 
@@ -579,7 +580,7 @@ class IFly_Nepal_Places_Map_Widget extends \Elementor\Widget_Base {
 		$heading_tag = isset( $settings['heading_tag'], $this->heading_tags()[ $settings['heading_tag'] ] ) ? $settings['heading_tag'] : 'h2';
 		$marker      = ( isset( $settings['marker_style'] ) && 'pin' === $settings['marker_style'] ) ? 'pin' : 'dot';
 		$side        = ( isset( $settings['map_side'] ) && 'right' === $settings['map_side'] ) ? 'right' : 'left';
-		$tone        = ( isset( $settings['map_tone'] ) && 'dark' === $settings['map_tone'] ) ? 'dark' : 'light';
+		$tone        = ( isset( $settings['map_tone'] ) && in_array( $settings['map_tone'], array( 'light', 'dark', 'muted' ), true ) ) ? $settings['map_tone'] : 'muted';
 		$eyebrow     = trim( (string) $settings['eyebrow'] );
 		$heading     = trim( (string) $settings['heading'] );
 
