@@ -98,6 +98,7 @@ require_once IFLYNEPAL_BOOKING_DIR . 'includes/elementor/package-template.php';
 require_once IFLYNEPAL_BOOKING_DIR . 'includes/elementor/type-rows.php';
 require_once IFLYNEPAL_BOOKING_DIR . 'includes/elementor/places-map.php';
 require_once IFLYNEPAL_BOOKING_DIR . 'includes/elementor/comparison-table.php';
+require_once IFLYNEPAL_BOOKING_DIR . 'includes/elementor/boarding-pass.php';
 
 /*
  * The settings come before the enquiry pieces and before anything that renders:
