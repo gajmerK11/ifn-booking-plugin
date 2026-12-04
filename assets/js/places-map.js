@@ -8,8 +8,10 @@
 ( function ( $ ) {
 	'use strict';
 
-	// South-west and north-east corners of Nepal.
-	var NEPAL = [ [ 26.3, 80.0 ], [ 30.5, 88.25 ] ];
+	// South-west and north-east corners of Nepal, taken from the outline.
+	var NEPAL = [ [ 26.34, 80.03 ], [ 30.42, 88.18 ] ];
+	// A rectangle around the whole world; Nepal is cut out of it to make the mask.
+	var WORLD = [ [ -89, -179 ], [ -89, 179 ], [ 89, 179 ], [ 89, -179 ] ];
 	var OFFSETS = {
 		dot: { right: [ 11, 0 ], left: [ -11, 0 ], top: [ 0, -11 ], bottom: [ 0, 11 ] },
 		pin: { right: [ 14, -17 ], left: [ -14, -17 ], top: [ 0, -36 ], bottom: [ 0, 2 ] }
@@ -56,6 +58,7 @@
 
 		L.tileLayer( cfg.tiles, {
 			maxZoom: 12,
+			bounds: bounds.pad( 0.05 ),
 			attribution: cfg.attribution
 		} )
 			.on( 'tileload', function () {
@@ -72,7 +75,29 @@
 
 		map.fitBounds( bounds );
 		map.setMinZoom( map.getBoundsZoom( bounds ) );
-		map.setMaxBounds( bounds.pad( 0.3 ) );
+		map.setMaxBounds( bounds.pad( 0.08 ) );
+
+		// Everything outside Nepal is covered, so only Nepal itself is shown.
+		if ( window.iflynepalNepalOutline ) {
+			map.createPane( 'mask' ).style.zIndex = 450;
+			map.getPane( 'mask' ).style.pointerEvents = 'none';
+
+			L.polygon( [ WORLD, window.iflynepalNepalOutline ], {
+				pane: 'mask',
+				className: 'ifn-places-map__mask',
+				stroke: false,
+				fillOpacity: 1,
+				interactive: false
+			} ).addTo( map );
+
+			L.polygon( window.iflynepalNepalOutline, {
+				pane: 'mask',
+				className: 'ifn-places-map__border',
+				fill: false,
+				weight: 1.5,
+				interactive: false
+			} ).addTo( map );
+		}
 
 		// The page keeps scrolling over the map until the visitor clicks it.
 		map.on( 'click', function () {

@@ -445,6 +445,25 @@ class IFly_Nepal_Places_Map_Widget extends \Elementor\Widget_Base {
 		);
 
 		$this->add_control(
+			'mask_color',
+			array(
+				'label'       => __( 'Colour outside Nepal', 'iflynepal' ),
+				'type'        => $controls::COLOR,
+				'selectors'   => array( '{{WRAPPER}} .ifn-places-map' => '--ifn-mask: {{VALUE}};' ),
+				'description' => __( 'Everything outside Nepal is covered with this colour. Match it to the section background.', 'iflynepal' ),
+			)
+		);
+
+		$this->add_control(
+			'border_color',
+			array(
+				'label'     => __( 'Nepal border colour', 'iflynepal' ),
+				'type'      => $controls::COLOR,
+				'selectors' => array( '{{WRAPPER}} .ifn-places-map' => '--ifn-border: {{VALUE}};' ),
+			)
+		);
+
+		$this->add_control(
 			'map_radius',
 			array(
 				'label'      => __( 'Map corner radius', 'iflynepal' ),

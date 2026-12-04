@@ -7,6 +7,8 @@
 .ifn-places-map {
 	--ifn-pin: #b3263e;
 	--ifn-pin-highlight: #6f8060;
+	--ifn-mask: #f4f5f2;
+	--ifn-border: #8a94a3;
 
 	display: grid;
 	grid-template-columns: 1.6fr 1fr;
@@ -27,8 +29,19 @@
 	height: 460px;
 	overflow: hidden;
 	border-radius: 18px;
-	background: #e6eae4;
+	background: var(--ifn-mask);
 	z-index: 0;
+}
+
+/* The mask covers everything outside Nepal; it takes the page's colour. */
+.ifn-places-map .ifn-places-map__mask {
+	fill: var(--ifn-mask);
+	fill-opacity: 1;
+}
+
+.ifn-places-map .ifn-places-map__border {
+	stroke: var(--ifn-border);
+	fill: none;
 }
 
 .ifn-places-map__map--dark .leaflet-tile-pane {

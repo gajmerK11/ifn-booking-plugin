@@ -97,9 +97,17 @@ function iflynepal_booking_places_map_register_assets() {
 	);
 
 	wp_register_script(
+		'iflynepal-nepal-outline',
+		IFLYNEPAL_BOOKING_URL . 'assets/js/nepal-outline.js',
+		array(),
+		iflynepal_booking_asset_version( 'assets/js/nepal-outline.js' ),
+		true
+	);
+
+	wp_register_script(
 		IFLYNEPAL_BOOKING_PLACES_MAP_SCRIPT,
 		IFLYNEPAL_BOOKING_URL . 'assets/js/places-map.js',
-		array( IFLYNEPAL_BOOKING_PLACES_MAP_LEAFLET_SCRIPT, 'elementor-frontend' ),
+		array( IFLYNEPAL_BOOKING_PLACES_MAP_LEAFLET_SCRIPT, 'iflynepal-nepal-outline', 'elementor-frontend' ),
 		iflynepal_booking_asset_version( 'assets/js/places-map.js' ),
 		true
 	);
