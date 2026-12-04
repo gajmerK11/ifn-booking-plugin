@@ -109,6 +109,21 @@ class IFly_Nepal_Places_Map_Widget extends \Elementor\Widget_Base {
 	}
 
 	/**
+	 * Backdrops for the area outside Nepal.
+	 *
+	 * @return array<string,string>
+	 */
+	private function backdrops() {
+		return array(
+			'plain'     => __( 'Plain', 'iflynepal' ),
+			'contours'  => __( 'Contour lines', 'iflynepal' ),
+			'mountains' => __( 'Mountains', 'iflynepal' ),
+			'ridges'    => __( 'Layered ridges', 'iflynepal' ),
+			'dots'      => __( 'Dot grid', 'iflynepal' ),
+		);
+	}
+
+	/**
 	 * Sides a pin's label can sit on.
 	 *
 	 * @return array<string,string>
@@ -201,12 +216,11 @@ class IFly_Nepal_Places_Map_Widget extends \Elementor\Widget_Base {
 		);
 
 		$repeater->add_control(
-			'highlight',
+			'pin_color',
 			array(
-				'label'        => __( 'Highlight colour', 'iflynepal' ),
-				'type'         => $controls::SWITCHER,
-				'return_value' => 'yes',
-				'description'  => __( 'Uses the second pin colour, for an add-on place.', 'iflynepal' ),
+				'label'       => __( 'Pin colour (optional)', 'iflynepal' ),
+				'type'        => $controls::COLOR,
+				'description' => __( 'Colours this place\x27s pin and list dot. Left empty, the map\x27s pin colour is used.', 'iflynepal' ),
 			)
 		);
 
@@ -217,34 +231,6 @@ class IFly_Nepal_Places_Map_Widget extends \Elementor\Widget_Base {
 				'type'    => $controls::SELECT,
 				'options' => $this->label_sides(),
 				'default' => 'right',
-			)
-		);
-
-		$repeater->add_control(
-			'link',
-			array(
-				'label'       => __( 'Link (optional)', 'iflynepal' ),
-				'type'        => $controls::URL,
-				'label_block' => true,
-				'description' => __( 'Makes the pin and the list name a link.', 'iflynepal' ),
-			)
-		);
-
-		$repeater->add_control(
-			'lat_manual',
-			array(
-				'label'       => __( 'Latitude, by hand (optional)', 'iflynepal' ),
-				'type'        => $controls::TEXT,
-				'separator'   => 'before',
-				'description' => __( 'Only to correct a pin. Needs both latitude and longitude, e.g. 27.7172 and 85.3240.', 'iflynepal' ),
-			)
-		);
-
-		$repeater->add_control(
-			'lng_manual',
-			array(
-				'label' => __( 'Longitude, by hand (optional)', 'iflynepal' ),
-				'type'  => $controls::TEXT,
 			)
 		);
 
@@ -324,6 +310,70 @@ class IFly_Nepal_Places_Map_Widget extends \Elementor\Widget_Base {
 					'dark'  => __( 'Dark (for dark pages)', 'iflynepal' ),
 				),
 				'default' => 'light',
+			)
+		);
+
+		$this->add_control(
+			'backdrop',
+			array(
+				'label'       => __( 'Backdrop outside Nepal', 'iflynepal' ),
+				'type'        => $controls::SELECT,
+				'options'     => $this->backdrops(),
+				'default'     => 'plain',
+				'description' => __( 'The covered area around Nepal. Every choice except Plain also adds a soft glow along the border.', 'iflynepal' ),
+			)
+		);
+
+		$this->add_control(
+			'backdrop_shade',
+			array(
+				'label'        => __( 'Soft shade toward the map edges', 'iflynepal' ),
+				'type'         => $controls::SWITCHER,
+				'return_value' => 'yes',
+			)
+		);
+
+		$this->add_control(
+			'backdrop_lettering',
+			array(
+				'label'        => __( 'Faint lettering in the backdrop', 'iflynepal' ),
+				'type'         => $controls::SWITCHER,
+				'return_value' => 'yes',
+			)
+		);
+
+		$this->add_control(
+			'lettering_text',
+			array(
+				'label'     => __( 'Lettering', 'iflynepal' ),
+				'type'      => $controls::TEXT,
+				'default'   => 'NEPAL',
+				'condition' => array( 'backdrop_lettering' => 'yes' ),
+			)
+		);
+
+		$this->add_control(
+			'compass',
+			array(
+				'label'        => __( 'Compass mark', 'iflynepal' ),
+				'type'         => $controls::SWITCHER,
+				'return_value' => 'yes',
+			)
+		);
+
+		$this->add_control(
+			'compass_corner',
+			array(
+				'label'     => __( 'Compass corner', 'iflynepal' ),
+				'type'      => $controls::SELECT,
+				'options'   => array(
+					'tl' => __( 'Top left', 'iflynepal' ),
+					'tr' => __( 'Top right', 'iflynepal' ),
+					'bl' => __( 'Bottom left', 'iflynepal' ),
+					'br' => __( 'Bottom right', 'iflynepal' ),
+				),
+				'default'   => 'tl',
+				'condition' => array( 'compass' => 'yes' ),
 			)
 		);
 
@@ -418,15 +468,6 @@ class IFly_Nepal_Places_Map_Widget extends \Elementor\Widget_Base {
 		);
 
 		$this->add_control(
-			'marker_highlight_color',
-			array(
-				'label'     => __( 'Highlight pin colour', 'iflynepal' ),
-				'type'      => $controls::COLOR,
-				'selectors' => array( '{{WRAPPER}} .ifn-places-map' => '--ifn-pin-highlight: {{VALUE}};' ),
-			)
-		);
-
-		$this->add_control(
 			'label_color',
 			array(
 				'label'     => __( 'Pin label colour', 'iflynepal' ),
@@ -441,6 +482,43 @@ class IFly_Nepal_Places_Map_Widget extends \Elementor\Widget_Base {
 				'label'     => __( 'List divider colour', 'iflynepal' ),
 				'type'      => $controls::COLOR,
 				'selectors' => array( '{{WRAPPER}} .ifn-places-map__list li' => 'border-color: {{VALUE}};' ),
+			)
+		);
+
+		$this->add_control(
+			'mask_color',
+			array(
+				'label'       => __( 'Colour outside Nepal', 'iflynepal' ),
+				'type'        => $controls::COLOR,
+				'selectors'   => array( '{{WRAPPER}} .ifn-places-map' => '--ifn-mask: {{VALUE}};' ),
+				'description' => __( 'Everything outside Nepal is covered with this colour. Match it to the section background.', 'iflynepal' ),
+			)
+		);
+
+		$this->add_control(
+			'border_color',
+			array(
+				'label'     => __( 'Nepal border colour', 'iflynepal' ),
+				'type'      => $controls::COLOR,
+				'selectors' => array( '{{WRAPPER}} .ifn-places-map' => '--ifn-border: {{VALUE}};' ),
+			)
+		);
+
+		$this->add_control(
+			'contour_color',
+			array(
+				'label'     => __( 'Backdrop line colour', 'iflynepal' ),
+				'type'      => $controls::COLOR,
+				'selectors' => array( '{{WRAPPER}} .ifn-places-map' => '--ifn-contour: {{VALUE}};' ),
+			)
+		);
+
+		$this->add_control(
+			'shade_color',
+			array(
+				'label'     => __( 'Edge shade colour', 'iflynepal' ),
+				'type'      => $controls::COLOR,
+				'selectors' => array( '{{WRAPPER}} .ifn-places-map' => '--ifn-shade: {{VALUE}};' ),
 			)
 		);
 
@@ -461,6 +539,27 @@ class IFly_Nepal_Places_Map_Widget extends \Elementor\Widget_Base {
 		);
 
 		$this->end_controls_section();
+	}
+
+	/**
+	 * A pin colour the editor picked, or an empty string when it is not a plain colour.
+	 *
+	 * Only hex, rgb(a) and Elementor global-colour variables pass, so the value is
+	 * safe inside a style attribute and in the map's script data.
+	 *
+	 * @param string $value Colour from the colour control.
+	 * @return string
+	 */
+	private function safe_color( $value ) {
+		$value = trim( $value );
+
+		if ( preg_match( '/^#[0-9a-f]{3,8}$/i', $value )
+			|| preg_match( '/^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d+)\s*)?\)$/i', $value )
+			|| preg_match( '/^var\(--e-global-color-[a-z0-9]+\)$/i', $value ) ) {
+			return $value;
+		}
+
+		return '';
 	}
 
 	/**
@@ -503,10 +602,7 @@ class IFly_Nepal_Places_Map_Widget extends \Elementor\Widget_Base {
 			$lat   = '';
 			$lng   = '';
 
-			if ( isset( $row['lat_manual'], $row['lng_manual'] ) && is_numeric( trim( (string) $row['lat_manual'] ) ) && is_numeric( trim( (string) $row['lng_manual'] ) ) ) {
-				$lat = (float) trim( (string) $row['lat_manual'] );
-				$lng = (float) trim( (string) $row['lng_manual'] );
-			} elseif ( isset( $found['lat'], $found['lng'] ) && is_numeric( $found['lat'] ) && is_numeric( $found['lng'] ) ) {
+			if ( isset( $found['lat'], $found['lng'] ) && is_numeric( $found['lat'] ) && is_numeric( $found['lng'] ) ) {
 				$lat = (float) $found['lat'];
 				$lng = (float) $found['lng'];
 			}
@@ -522,16 +618,14 @@ class IFly_Nepal_Places_Map_Widget extends \Elementor\Widget_Base {
 			}
 
 			$side = isset( $row['label_side'], $this->label_sides()[ $row['label_side'] ] ) ? $row['label_side'] : 'right';
-			$url  = isset( $row['link']['url'] ) ? esc_url_raw( (string) $row['link']['url'] ) : '';
 
 			$places[] = array(
 				'lat'         => round( $lat, 6 ),
 				'lng'         => round( $lng, 6 ),
 				'title'       => $title,
 				'description' => isset( $row['description'] ) ? trim( (string) $row['description'] ) : '',
-				'highlight'   => isset( $row['highlight'] ) && 'yes' === $row['highlight'],
+				'color'       => isset( $row['pin_color'] ) ? $this->safe_color( (string) $row['pin_color'] ) : '',
 				'side'        => $side,
-				'url'         => $url,
 			);
 		}
 
@@ -561,6 +655,11 @@ class IFly_Nepal_Places_Map_Widget extends \Elementor\Widget_Base {
 		$marker      = ( isset( $settings['marker_style'] ) && 'pin' === $settings['marker_style'] ) ? 'pin' : 'dot';
 		$side        = ( isset( $settings['map_side'] ) && 'right' === $settings['map_side'] ) ? 'right' : 'left';
 		$tone        = ( isset( $settings['map_tone'] ) && 'dark' === $settings['map_tone'] ) ? 'dark' : 'light';
+		$backdrop    = isset( $settings['backdrop'], $this->backdrops()[ $settings['backdrop'] ] ) ? $settings['backdrop'] : 'plain';
+		$shade       = isset( $settings['backdrop_shade'] ) && 'yes' === $settings['backdrop_shade'];
+		$lettering   = ( isset( $settings['backdrop_lettering'] ) && 'yes' === $settings['backdrop_lettering'] ) ? trim( (string) $settings['lettering_text'] ) : '';
+		$compass     = isset( $settings['compass'] ) && 'yes' === $settings['compass'];
+		$corner      = ( isset( $settings['compass_corner'] ) && in_array( $settings['compass_corner'], array( 'tl', 'tr', 'bl', 'br' ), true ) ) ? $settings['compass_corner'] : 'tl';
 		$eyebrow     = trim( (string) $settings['eyebrow'] );
 		$heading     = trim( (string) $settings['heading'] );
 
@@ -579,6 +678,8 @@ class IFly_Nepal_Places_Map_Widget extends \Elementor\Widget_Base {
 		$config = array(
 			'marker'      => $marker,
 			'tone'        => $tone,
+			'backdrop'    => $backdrop,
+			'lettering'   => $lettering,
 			'tiles'       => $tiles,
 			'attribution' => $credit,
 			'places'      => array(),
@@ -587,21 +688,28 @@ class IFly_Nepal_Places_Map_Widget extends \Elementor\Widget_Base {
 
 		foreach ( $places as $index => $place ) {
 			$config['places'][] = array(
-				'lat'       => $place['lat'],
-				'lng'       => $place['lng'],
-				'label'     => $place['title'],
-				'side'      => $place['side'],
-				'highlight' => $place['highlight'],
-				'url'       => $place['url'],
-				'index'     => $index,
+				'lat'   => $place['lat'],
+				'lng'   => $place['lng'],
+				'label' => $place['title'],
+				'side'  => $place['side'],
+				'color' => $place['color'],
+				'index' => $index,
 			);
 		}
 
 		$label = '' !== $heading ? $heading : __( 'Map of Nepal with the places listed beside it', 'iflynepal' );
 
-		printf( '<div class="ifn-places-map ifn-places-map--map-%1$s ifn-places-map--%2$s">', esc_attr( $side ), esc_attr( $marker ) );
+		printf( '<div class="ifn-places-map ifn-places-map--map-%1$s ifn-places-map--%2$s ifn-places-map--backdrop-%3$s%4$s">', esc_attr( $side ), esc_attr( $marker ), esc_attr( $backdrop ), $shade ? ' ifn-places-map--shade' : '' );
 
 		echo '<div class="ifn-places-map__map-wrap">';
+
+		if ( $compass ) {
+			printf(
+				'<div class="ifn-places-map__compass ifn-places-map__compass--%s" aria-hidden="true"><svg viewBox="0 -8 64 72" width="56" height="62" focusable="false"><circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M32 8 L38 32 L32 28 L26 32 Z" fill="currentColor"/><path d="M32 56 L26 32 L32 36 L38 32 Z" fill="currentColor" opacity=".35"/><text x="32" y="3" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">N</text></svg></div>',
+				esc_attr( $corner )
+			);
+		}
+
 		printf(
 			'<div class="ifn-places-map__map ifn-places-map__map--%1$s" role="region" aria-label="%2$s" data-config="%3$s"><noscript><p class="ifn-places-map__note">%4$s</p></noscript></div>',
 			esc_attr( $tone ),
@@ -625,18 +733,12 @@ class IFly_Nepal_Places_Map_Widget extends \Elementor\Widget_Base {
 
 		foreach ( $places as $index => $place ) {
 			printf(
-				'<li data-place="%1$d"><i class="ifn-places-map__dot%2$s" aria-hidden="true"></i><span>',
+				'<li data-place="%1$d"><i class="ifn-places-map__dot"%2$s aria-hidden="true"></i><span>',
 				(int) $index,
-				$place['highlight'] ? ' ifn-places-map__dot--highlight' : ''
+				'' !== $place['color'] ? ' style="--ifn-pin:' . esc_attr( $place['color'] ) . '"' : '' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the colour is validated and escaped.
 			);
 
-			$name = esc_html( $place['title'] . ( '' !== $place['description'] ? ':' : '' ) );
-
-			if ( '' !== $place['url'] ) {
-				$name = '<a href="' . esc_url( $place['url'] ) . '">' . $name . '</a>';
-			}
-
-			echo '<b class="ifn-places-map__name">' . $name . '</b>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+			echo '<b class="ifn-places-map__name">' . esc_html( $place['title'] . ( '' !== $place['description'] ? ':' : '' ) ) . '</b>';
 
 			if ( '' !== $place['description'] ) {
 				echo ' <span class="ifn-places-map__desc">' . $this->description_html( $place['description'] ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- passed through wp_kses.
