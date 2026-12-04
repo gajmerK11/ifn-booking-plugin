@@ -1,0 +1,319 @@
+/*
+ * Boarding Pass Cards widget.
+ * Main side (label, codes, route, title, facts) and a stub (photo, fare, barcode)
+ * divided by a dashed tear line with two notches.
+ * Class names are stable on purpose: the SEO team targets them from the
+ * widget's Advanced > Custom CSS.
+ */
+.ifn-pass-wrap {
+	--ifn-pass-accent: var(--iflynepal-navy, #0545a7);
+	--ifn-pass-ink: var(--iflynepal-ink, #1f2a44);
+	--ifn-pass-muted: var(--iflynepal-muted, #5b6270);
+}
+
+.ifn-pass-list {
+	--ifn-pass-line: #dadfe3;
+	--ifn-pass-notch: #fff;
+	--ifn-pass-plane: var(--ifn-pass-accent);
+	--ifn-pass-barcode: #0e2a47;
+
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 24px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* Head */
+.ifn-pass-head {
+	margin-bottom: 34px;
+}
+
+.ifn-pass-head--above {
+	display: flex;
+	flex-direction: column-reverse;
+}
+
+.ifn-pass-head--right-bottom,
+.ifn-pass-head--right-center,
+.ifn-pass-head--right-top {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 14px 30px;
+}
+
+.ifn-pass-head--right-bottom {
+	align-items: flex-end;
+}
+
+.ifn-pass-head--right-center {
+	align-items: center;
+}
+
+.ifn-pass-head--right-top {
+	align-items: flex-start;
+}
+
+.ifn-pass-head__heading {
+	margin: 0;
+	font-size: clamp(2rem, 4vw, 3rem);
+	line-height: 1.15;
+}
+
+.ifn-pass-head__intro {
+	max-width: 48ch;
+	margin: 12px 0 0;
+	color: var(--ifn-pass-muted);
+}
+
+.ifn-pass-head--above .ifn-pass-head__intro {
+	margin: 0 0 12px;
+}
+
+.ifn-pass-head--right-bottom .ifn-pass-head__intro,
+.ifn-pass-head--right-center .ifn-pass-head__intro,
+.ifn-pass-head--right-top .ifn-pass-head__intro {
+	margin: 0;
+}
+
+/* Card */
+.ifn-pass {
+	margin: 0;
+	container-type: inline-size;
+}
+
+.ifn-pass__card {
+	position: relative;
+	display: grid;
+	grid-template-columns: 1fr 190px;
+	height: 100%;
+	overflow: hidden;
+	border: 1px solid var(--ifn-pass-line);
+	border-radius: 20px;
+	background: #fff;
+	box-shadow: 0 14px 34px rgba(14, 42, 71, 0.1);
+	color: var(--iflynepal-body, #3a4258);
+}
+
+.ifn-pass__card:hover {
+	box-shadow: 0 18px 40px rgba(14, 42, 71, 0.18);
+	transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.ifn-pass__card {
+		transition: box-shadow 0.25s, transform 0.25s;
+	}
+}
+
+.ifn-pass__main {
+	padding: 22px 24px;
+}
+
+.ifn-pass__top {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	font-size: 0.74rem;
+	font-weight: 600;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--ifn-pass-muted);
+}
+
+.ifn-pass__badge {
+	color: var(--ifn-pass-accent);
+	font-weight: 600;
+}
+
+.ifn-pass__codes {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	margin: 14px 0 4px;
+}
+
+.ifn-pass__code {
+	font-size: 2.6rem;
+	font-weight: 400;
+	line-height: 1;
+	color: var(--ifn-pass-ink);
+}
+
+.ifn-pass__line {
+	position: relative;
+	flex: 1;
+	border-top: 2px dashed var(--ifn-pass-line);
+}
+
+.ifn-pass__line svg {
+	position: absolute;
+	top: -13px;
+	left: 50%;
+	width: 24px;
+	height: 24px;
+	margin-left: -12px;
+	fill: var(--ifn-pass-plane);
+}
+
+.ifn-pass__cities {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	font-size: 0.85rem;
+	color: var(--ifn-pass-muted);
+}
+
+.ifn-pass__title {
+	margin: 14px 0 10px;
+	font-size: 1.15rem;
+	line-height: 1.3;
+	font-weight: 400;
+	color: var(--ifn-pass-ink);
+}
+
+/* The link covers the whole card, so the card is one target and the title stays a heading. */
+.ifn-pass__title a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.ifn-pass__title a::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+}
+
+.ifn-pass__title a:focus-visible {
+	outline: none;
+}
+
+.ifn-pass__title a:focus-visible::after {
+	outline: 2px solid var(--ifn-pass-accent);
+	outline-offset: -2px;
+	border-radius: inherit;
+}
+
+.ifn-pass__facts {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 10px;
+	padding-top: 12px;
+	border-top: 1px solid var(--ifn-pass-line);
+}
+
+.ifn-pass__fact small {
+	display: block;
+	font-size: 0.68rem;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--ifn-pass-muted);
+}
+
+.ifn-pass__fact b {
+	font-size: 0.92rem;
+	font-weight: 600;
+	color: var(--ifn-pass-ink);
+}
+
+/* Stub */
+.ifn-pass__stub {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	border-left: 2px dashed var(--ifn-pass-line);
+}
+
+.ifn-pass__stub::before,
+.ifn-pass__stub::after {
+	content: "";
+	position: absolute;
+	left: -13px;
+	z-index: 1;
+	width: 24px;
+	height: 24px;
+	border: 1px solid var(--ifn-pass-line);
+	border-radius: 50%;
+	background: var(--ifn-pass-notch);
+	box-sizing: border-box;
+}
+
+.ifn-pass__stub::before {
+	top: -13px;
+}
+
+.ifn-pass__stub::after {
+	bottom: -13px;
+}
+
+.ifn-pass__photo {
+	flex: 1;
+	min-height: 140px;
+	margin: 0;
+	overflow: hidden;
+}
+
+.ifn-pass__photo img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.ifn-pass__fare {
+	padding: 14px 16px;
+	text-align: center;
+}
+
+.ifn-pass__fare small {
+	display: block;
+	font-size: 0.7rem;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--ifn-pass-muted);
+}
+
+.ifn-pass__fare b {
+	font-size: 1.5rem;
+	font-weight: 400;
+	color: var(--ifn-pass-ink);
+}
+
+.ifn-pass__barcode {
+	height: 26px;
+	margin: 6px 16px 14px;
+	background: repeating-linear-gradient(90deg, var(--ifn-pass-barcode) 0 2px, transparent 2px 4px, var(--ifn-pass-barcode) 4px 5px, transparent 5px 8px, var(--ifn-pass-barcode) 8px 11px, transparent 11px 13px);
+}
+
+.ifn-pass-note {
+	margin: 0;
+	padding: 14px 16px;
+	border: 1px dashed currentColor;
+	border-radius: 10px;
+	font-size: 0.9rem;
+	opacity: 0.8;
+}
+
+/* A narrow card puts the stub under the main side, wherever the card sits. */
+@container (max-width: 460px) {
+	.ifn-pass__card {
+		grid-template-columns: 1fr;
+	}
+
+	.ifn-pass__stub {
+		border-top: 2px dashed var(--ifn-pass-line);
+		border-left: 0;
+	}
+
+	.ifn-pass__stub::before,
+	.ifn-pass__stub::after {
+		display: none;
+	}
+
+	.ifn-pass__photo {
+		min-height: 160px;
+	}
+}
