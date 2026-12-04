@@ -363,6 +363,18 @@ class IFly_Nepal_Comparison_Table_Widget extends \Elementor\Widget_Base {
 		);
 
 		$this->add_control(
+			'cell_background',
+			array(
+				'label'       => __( 'Cell background colour', 'iflynepal' ),
+				'type'        => $controls::COLOR,
+				'selectors'   => array(
+					'{{WRAPPER}} .ifn-table__table tbody td, {{WRAPPER}} .ifn-table__table tbody th' => 'background-color: {{VALUE}};',
+				),
+				'description' => __( 'Fills every cell below the column headings. The column headings have their own background in "Column headings".', 'iflynepal' ),
+			)
+		);
+
+		$this->add_control(
 			'table_radius',
 			array(
 				'label'      => __( 'Corner radius', 'iflynepal' ),
