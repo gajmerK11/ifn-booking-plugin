@@ -1,7 +1,7 @@
 /*
  * Boarding Pass Cards widget.
  * Main side (label, codes, route, title, facts) and a stub (photo, fare, barcode)
- * divided by a dashed tear line with two notches.
+ * divided by a dashed tear line.
  * Class names are stable on purpose: the SEO team targets them from the
  * widget's Advanced > Custom CSS.
  */
@@ -13,7 +13,6 @@
 
 .ifn-pass-list {
 	--ifn-pass-line: #dadfe3;
-	--ifn-pass-notch: #fff;
 	--ifn-pass-plane: var(--ifn-pass-accent);
 	--ifn-pass-barcode: #0e2a47;
 
@@ -227,28 +226,6 @@
 	border-left: 2px dashed var(--ifn-pass-line);
 }
 
-.ifn-pass__stub::before,
-.ifn-pass__stub::after {
-	content: "";
-	position: absolute;
-	left: -13px;
-	z-index: 1;
-	width: 24px;
-	height: 24px;
-	border: 1px solid var(--ifn-pass-line);
-	border-radius: 50%;
-	background: var(--ifn-pass-notch);
-	box-sizing: border-box;
-}
-
-.ifn-pass__stub::before {
-	top: -13px;
-}
-
-.ifn-pass__stub::after {
-	bottom: -13px;
-}
-
 .ifn-pass__photo {
 	flex: 1;
 	min-height: 140px;
@@ -306,11 +283,6 @@
 	.ifn-pass__stub {
 		border-top: 2px dashed var(--ifn-pass-line);
 		border-left: 0;
-	}
-
-	.ifn-pass__stub::before,
-	.ifn-pass__stub::after {
-		display: none;
 	}
 
 	.ifn-pass__photo {

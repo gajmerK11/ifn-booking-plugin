@@ -489,16 +489,6 @@ class IFly_Nepal_Boarding_Pass_Widget extends \Elementor\Widget_Base {
 		);
 
 		$this->add_control(
-			'notch_color',
-			array(
-				'label'       => __( 'Notch colour', 'iflynepal' ),
-				'type'        => $controls::COLOR,
-				'selectors'   => array( '{{WRAPPER}} .ifn-pass-list' => '--ifn-pass-notch: {{VALUE}};' ),
-				'description' => __( 'The two half-circles on the tear line look cut out when they match the section background.', 'iflynepal' ),
-			)
-		);
-
-		$this->add_control(
 			'plane_color',
 			array(
 				'label'     => __( 'Plane colour', 'iflynepal' ),
