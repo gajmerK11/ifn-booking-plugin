@@ -100,6 +100,21 @@ class IFly_Nepal_Type_Rows_Widget extends \Elementor\Widget_Base {
 	}
 
 	/**
+	 * Where the intro line sits relative to the heading.
+	 *
+	 * @return array<string,string>
+	 */
+	private function intro_positions() {
+		return array(
+			'below'        => __( 'Below the heading', 'iflynepal' ),
+			'above'        => __( 'Above the heading', 'iflynepal' ),
+			'right-bottom' => __( 'Right of the heading, bottom aligned', 'iflynepal' ),
+			'right-center' => __( 'Right of the heading, centred', 'iflynepal' ),
+			'right-top'    => __( 'Right of the heading, top aligned', 'iflynepal' ),
+		);
+	}
+
+	/**
 	 * Controls.
 	 *
 	 * @return void
@@ -138,6 +153,17 @@ class IFly_Nepal_Type_Rows_Widget extends \Elementor\Widget_Base {
 				'type'        => $controls::TEXTAREA,
 				'rows'        => 3,
 				'description' => __( 'Left empty, nothing is printed.', 'iflynepal' ),
+			)
+		);
+
+		$this->add_control(
+			'intro_position',
+			array(
+				'label'       => __( 'Intro position', 'iflynepal' ),
+				'type'        => $controls::SELECT,
+				'options'     => $this->intro_positions(),
+				'default'     => 'below',
+				'description' => __( 'The "right" options sit beside the heading and stack under it on phones.', 'iflynepal' ),
 			)
 		);
 
@@ -447,7 +473,9 @@ class IFly_Nepal_Type_Rows_Widget extends \Elementor\Widget_Base {
 		$intro   = trim( (string) $settings['intro'] );
 
 		if ( '' !== $heading || '' !== $intro ) {
-			echo '<div class="ifn-type-rows__head">';
+			$position = isset( $settings['intro_position'], $this->intro_positions()[ $settings['intro_position'] ] ) ? $settings['intro_position'] : 'below';
+
+			printf( '<div class="ifn-type-rows__head ifn-type-rows__head--%s">', esc_attr( $position ) );
 
 			if ( '' !== $heading ) {
 				printf( '<%1$s class="ifn-type-rows__heading">%2$s</%1$s>', esc_attr( $heading_tag ), esc_html( $heading ) );
