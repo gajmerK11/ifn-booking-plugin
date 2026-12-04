@@ -6,7 +6,6 @@
  */
 .ifn-places-map {
 	--ifn-pin: #b3263e;
-	--ifn-pin-highlight: #6f8060;
 	--ifn-mask: #f4f5f2;
 	--ifn-border: #8a94a3;
 	--ifn-contour: rgba(31, 42, 68, 0.13);
@@ -152,10 +151,6 @@
 	background: var(--ifn-pin);
 }
 
-.ifn-places-map__dot--highlight {
-	background: var(--ifn-pin-highlight);
-}
-
 .ifn-places-map__name a {
 	color: inherit;
 }
@@ -213,10 +208,6 @@
 	margin: -4.5px 0 0 -4.5px;
 	border-radius: 50%;
 	background: #fff;
-}
-
-.ifn-places-map__marker.is-highlight span {
-	background: var(--ifn-pin-highlight);
 }
 
 .ifn-places-map__marker.is-active span {

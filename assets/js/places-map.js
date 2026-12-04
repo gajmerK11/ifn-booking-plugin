@@ -142,10 +142,6 @@
 		addPatternLayer( map, rings, pattern );
 	}
 
-	function safeUrl( url ) {
-		return /^(https?:\/\/|\/(?!\/))/i.test( url || '' ) ? url : '';
-	}
-
 	function fail( el, message ) {
 		var note = document.createElement( 'p' );
 
@@ -241,17 +237,15 @@
 		} );
 
 		( cfg.places || [] ).forEach( function ( place ) {
-			var highlight = place.highlight ? ' is-highlight' : '';
-			var url = safeUrl( place.url );
 			var icon = L.divIcon( {
-				className: 'ifn-places-map__marker ifn-places-map__marker--' + style + highlight,
+				className: 'ifn-places-map__marker ifn-places-map__marker--' + style,
 				html: '<span></span>',
 				iconSize: 'pin' === style ? [ 32, 40 ] : [ 22, 22 ],
 				iconAnchor: 'pin' === style ? [ 16, 36 ] : [ 11, 11 ]
 			} );
 			var marker = L.marker( [ place.lat, place.lng ], {
 				icon: icon,
-				keyboard: !! url,
+				keyboard: false,
 				riseOnHover: true
 			} ).addTo( map );
 
@@ -268,10 +262,9 @@
 				} );
 			}
 
-			if ( url ) {
-				marker.on( 'click', function () {
-					window.location.href = url;
-				} );
+			// A colour picked for this place replaces the map's pin colour.
+			if ( place.color && marker.getElement() && marker.getElement().firstChild ) {
+				marker.getElement().firstChild.style.setProperty( '--ifn-pin', place.color );
 			}
 
 			marker.on( 'mouseover', function () {
