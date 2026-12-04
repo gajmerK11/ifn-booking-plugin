@@ -115,6 +115,28 @@ class IFly_Nepal_Type_Rows_Widget extends \Elementor\Widget_Base {
 	}
 
 	/**
+	 * The label each row shows in the panel: its own title when one is typed,
+	 * otherwise the picked package type's name, so a closed row says which type it is.
+	 *
+	 * Printed with {{ }} (escaped), never {{{ }}}, because type names are data.
+	 *
+	 * @return string Elementor repeater title template.
+	 */
+	private function row_label_template() {
+		$names = array();
+
+		foreach ( iflynepal_booking_type_rows_choices() as $term_id => $path ) {
+			$parts                      = explode( ' › ', $path );
+			$names[ (string) $term_id ] = wp_specialchars_decode( end( $parts ), ENT_QUOTES );
+		}
+
+		// Braces are dropped from the names so one can never close the template tag early.
+		$map = wp_json_encode( (object) str_replace( array( '{', '}' ), '', $names ), JSON_HEX_TAG | JSON_HEX_AMP );
+
+		return '{{ title || ( ' . $map . '[type] ) || "Row" }}';
+	}
+
+	/**
 	 * Controls.
 	 *
 	 * @return void
@@ -230,7 +252,7 @@ class IFly_Nepal_Type_Rows_Widget extends \Elementor\Widget_Base {
 				'label'         => __( 'Rows', 'iflynepal' ),
 				'type'          => $controls::REPEATER,
 				'fields'        => $repeater->get_controls(),
-				'title_field'   => '{{{ title || meta || "Row" }}}',
+				'title_field'   => $this->row_label_template(),
 				'prevent_empty' => false,
 			)
 		);

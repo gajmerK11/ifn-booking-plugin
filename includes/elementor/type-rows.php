@@ -135,11 +135,11 @@ function iflynepal_booking_type_rows_choices() {
 			continue;
 		}
 
-		$path = array( $term->name );
+		$path = array( wp_specialchars_decode( $term->name, ENT_QUOTES ) );
 
 		foreach ( get_ancestors( $term_id, IFLYNEPAL_PACKAGE_TAXONOMY, 'taxonomy' ) as $ancestor_id ) {
 			if ( isset( $by_id[ $ancestor_id ] ) ) {
-				array_unshift( $path, $by_id[ $ancestor_id ]->name );
+				array_unshift( $path, wp_specialchars_decode( $by_id[ $ancestor_id ]->name, ENT_QUOTES ) );
 			}
 		}
 
