@@ -225,6 +225,15 @@ class IFly_Nepal_Comparison_Table_Widget extends \Elementor\Widget_Base {
 		/* ---------------------------------------------------------------- Rows. */
 		$this->start_controls_section( 'section_rows', array( 'label' => __( 'Rows', 'iflynepal' ) ) );
 
+		$this->add_control(
+			'rows_help',
+			array(
+				'type'            => $controls::RAW_HTML,
+				'raw'             => esc_html__( 'Each row below is one row of the table. Open a row and type its cells, one per line, in the same order as the Columns. Click "Add Item" for the next row.', 'iflynepal' ),
+				'content_classes' => 'elementor-panel-alert elementor-panel-alert-info',
+			)
+		);
+
 		$rows = new \Elementor\Repeater();
 
 		$rows->add_control(
@@ -233,7 +242,8 @@ class IFly_Nepal_Comparison_Table_Widget extends \Elementor\Widget_Base {
 				'label'       => __( 'Cells, one per line', 'iflynepal' ),
 				'type'        => $controls::TEXTAREA,
 				'rows'        => 6,
-				'description' => __( 'One line for each column, in the same order as the Columns list. Links, bold, italic and line breaks are kept.', 'iflynepal' ),
+				'placeholder' => __( "5 to 7 days\nUSD 1,500 to 3,500", 'iflynepal' ),
+				'description' => __( 'Line 1 goes in the first column, line 2 in the second, and so on. Links, bold, italic and line breaks are kept.', 'iflynepal' ),
 			)
 		);
 
@@ -252,19 +262,25 @@ class IFly_Nepal_Comparison_Table_Widget extends \Elementor\Widget_Base {
 				'label'         => __( 'Rows', 'iflynepal' ),
 				'type'          => $controls::REPEATER,
 				'fields'        => $rows->get_controls(),
-				'title_field'   => '{{ ( cells || "" ).split( "\n" )[ 0 ] || "Row" }}',
+				'default'       => array( array( 'cells' => '' ) ),
+				'title_field'   => '{{ ( cells || "" ).split( "\n" )[ 0 ] || "Row (empty)" }}',
 				'prevent_empty' => false,
+				'button_text'   => __( 'Add row', 'iflynepal' ),
 			)
 		);
+
+		$this->end_controls_section();
+
+		/* ---------------------------------------------------------------- Note. */
+		$this->start_controls_section( 'section_note', array( 'label' => __( 'Note under the table', 'iflynepal' ) ) );
 
 		$this->add_control(
 			'note',
 			array(
-				'label'       => __( 'Note under the table (optional)', 'iflynepal' ),
+				'label'       => __( 'Note (optional)', 'iflynepal' ),
 				'type'        => $controls::TEXTAREA,
 				'rows'        => 3,
-				'separator'   => 'before',
-				'description' => __( 'For example: "Prices are per person. Flights are not included." Links, bold and italic are kept.', 'iflynepal' ),
+				'description' => __( 'A line of text shown under the table, not part of it. For example: "Prices are per person. Flights are not included." Links, bold and italic are kept.', 'iflynepal' ),
 			)
 		);
 
@@ -453,7 +469,7 @@ class IFly_Nepal_Comparison_Table_Widget extends \Elementor\Widget_Base {
 
 		if ( ! $columns || ! $rows ) {
 			if ( $editing ) {
-				echo '<div class="ifn-table"><p class="ifn-table__note">' . esc_html__( 'Comparison Table: add the columns, then add a row and type one cell per line.', 'iflynepal' ) . '</p></div>';
+				echo '<div class="ifn-table"><p class="ifn-table__note">' . esc_html__( 'Comparison Table: set the columns, then open Rows, add a row and type its cells, one per line.', 'iflynepal' ) . '</p></div>';
 			}
 
 			return;
