@@ -204,3 +204,37 @@ function iflynepal_booking_type_rows_count( $term_id ) {
 
 	return $cache[ $term_id ];
 }
+
+/**
+ * Hands the editor every package type's name, so a closed row can show the
+ * name of the type it points at (the repeater label reads
+ * window.iflynepalTypeNames[ term id ]).
+ *
+ * Printed as JSON with the tag and ampersand escapes on, which keeps a name
+ * from ever closing the script element.
+ *
+ * @since 1.0.0
+ *
+ * @return void
+ */
+function iflynepal_booking_type_rows_editor_names() {
+	$terms = get_terms(
+		array(
+			'taxonomy'   => IFLYNEPAL_PACKAGE_TAXONOMY,
+			'hide_empty' => false,
+		)
+	);
+
+	$names = array();
+
+	foreach ( is_array( $terms ) ? $terms : array() as $term ) {
+		$names[ (string) $term->term_id ] = wp_specialchars_decode( $term->name, ENT_QUOTES );
+	}
+
+	wp_add_inline_script(
+		'elementor-editor',
+		'window.iflynepalTypeNames = ' . wp_json_encode( (object) $names, JSON_HEX_TAG | JSON_HEX_AMP ) . ';',
+		'before'
+	);
+}
+add_action( 'elementor/editor/after_enqueue_scripts', 'iflynepal_booking_type_rows_editor_names' );

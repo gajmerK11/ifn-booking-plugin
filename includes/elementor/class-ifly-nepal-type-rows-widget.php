@@ -123,17 +123,8 @@ class IFly_Nepal_Type_Rows_Widget extends \Elementor\Widget_Base {
 	 * @return string Elementor repeater title template.
 	 */
 	private function row_label_template() {
-		$names = array();
-
-		foreach ( iflynepal_booking_type_rows_choices() as $term_id => $path ) {
-			$parts                      = explode( ' › ', $path );
-			$names[ (string) $term_id ] = wp_specialchars_decode( end( $parts ), ENT_QUOTES );
-		}
-
-		// Braces are dropped from the names so one can never close the template tag early.
-		$map = wp_json_encode( (object) str_replace( array( '{', '}' ), '', $names ), JSON_HEX_TAG | JSON_HEX_AMP );
-
-		return '{{ title || ( ' . $map . '[type] ) || "Row" }}';
+		// No braces may appear inside {{ }}: Elementor's template parser stops at the first one. The names come from window.iflynepalTypeNames (see iflynepal_booking_type_rows_editor_names()).
+		return '{{ title || ( window.iflynepalTypeNames && window.iflynepalTypeNames[ type ] ) || "Row" }}';
 	}
 
 	/**
