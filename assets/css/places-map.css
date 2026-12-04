@@ -1,0 +1,202 @@
+/*
+ * Places Map widget.
+ * Map on one side, mini heading, heading and the place list on the other.
+ * Class names are stable on purpose: the SEO team targets them from the
+ * widget's Advanced > Custom CSS.
+ */
+.ifn-places-map {
+	--ifn-pin: #b3263e;
+	--ifn-pin-highlight: #6f8060;
+
+	display: grid;
+	grid-template-columns: 1.6fr 1fr;
+	gap: 40px;
+	align-items: center;
+}
+
+.ifn-places-map--map-right {
+	grid-template-columns: 1fr 1.6fr;
+}
+
+.ifn-places-map--map-right .ifn-places-map__map-wrap {
+	order: 2;
+}
+
+.ifn-places-map__map {
+	position: relative;
+	height: 460px;
+	overflow: hidden;
+	border-radius: 18px;
+	background: #e6eae4;
+	z-index: 0;
+}
+
+.ifn-places-map__map--dark .leaflet-tile-pane {
+	filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.7);
+}
+
+.ifn-places-map__eyebrow {
+	display: block;
+	margin-bottom: 8px;
+	font-size: 0.78rem;
+	font-weight: 600;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--ifn-pin);
+}
+
+.ifn-places-map__heading {
+	margin: 0 0 14px;
+	font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+	line-height: 1.15;
+}
+
+.ifn-places-map__list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.ifn-places-map__list li {
+	display: flex;
+	gap: 14px;
+	align-items: flex-start;
+	margin: 0;
+	padding: 12px 0;
+	border-bottom: 1px solid rgba(128, 138, 150, 0.35);
+	transition: background-color 0.2s;
+}
+
+.ifn-places-map__list li:first-child {
+	border-top: 1px solid rgba(128, 138, 150, 0.35);
+}
+
+.ifn-places-map__list li.is-active .ifn-places-map__name {
+	text-decoration: underline;
+}
+
+.ifn-places-map__dot {
+	flex: none;
+	width: 12px;
+	height: 12px;
+	margin-top: 0.5em;
+	border-radius: 50%;
+	background: var(--ifn-pin);
+}
+
+.ifn-places-map__dot--highlight {
+	background: var(--ifn-pin-highlight);
+}
+
+.ifn-places-map__name a {
+	color: inherit;
+}
+
+.ifn-places-map__note {
+	margin: 0;
+	padding: 14px 16px;
+	border: 1px dashed currentColor;
+	border-radius: 10px;
+	font-size: 0.9rem;
+	opacity: 0.8;
+}
+
+/* Markers (drawn by Leaflet as divIcons). */
+.ifn-places-map__marker {
+	background: none;
+	border: 0;
+}
+
+.ifn-places-map__marker--dot span {
+	display: block;
+	width: 18px;
+	height: 18px;
+	border: 2.5px solid #fff;
+	border-radius: 50%;
+	background: var(--ifn-pin);
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+	box-sizing: border-box;
+	transition: transform 0.2s;
+}
+
+.ifn-places-map__marker--pin span {
+	position: relative;
+	display: block;
+	width: 24px;
+	height: 24px;
+	margin: 2px;
+	border: 2.5px solid #fff;
+	border-radius: 50% 50% 50% 0;
+	background: var(--ifn-pin);
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+	box-sizing: border-box;
+	transform: rotate(-45deg);
+	transform-origin: 50% 50%;
+}
+
+.ifn-places-map__marker--pin span::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 8px;
+	height: 8px;
+	margin: -4px 0 0 -4px;
+	border-radius: 50%;
+	background: #fff;
+}
+
+.ifn-places-map__marker.is-highlight span {
+	background: var(--ifn-pin-highlight);
+}
+
+.ifn-places-map__marker.is-active span {
+	transform: scale(1.25);
+}
+
+.ifn-places-map__marker--pin.is-active span {
+	transform: rotate(-45deg) scale(1.2);
+}
+
+.leaflet-marker-icon.ifn-places-map__marker {
+	cursor: default;
+}
+
+.leaflet-tooltip.ifn-places-map__label {
+	padding: 0;
+	border: 0;
+	background: none;
+	box-shadow: none;
+	font-size: 0.78rem;
+	font-weight: 600;
+	color: #1f2a44;
+	white-space: nowrap;
+	text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff;
+}
+
+.leaflet-tooltip.ifn-places-map__label::before {
+	display: none;
+}
+
+.ifn-places-map__map--dark .leaflet-tooltip.ifn-places-map__label {
+	color: #fff;
+	text-shadow: 0 0 3px #0f1421, 0 0 3px #0f1421, 0 0 3px #0f1421;
+}
+
+@media (max-width: 860px) {
+	.ifn-places-map,
+	.ifn-places-map--map-right {
+		grid-template-columns: 1fr;
+		gap: 24px;
+	}
+
+	.ifn-places-map--map-right .ifn-places-map__map-wrap {
+		order: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ifn-places-map__marker span {
+		transition: none;
+	}
+}

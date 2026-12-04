@@ -1,0 +1,216 @@
+/**
+ * Places Map widget (front end).
+ *
+ * Draws an OpenStreetMap of Nepal with one marker per place. Leaflet is bundled
+ * with the plugin (assets/vendor/leaflet). The map starts only when it scrolls
+ * into view; the place list beside it is plain HTML and needs none of this.
+ */
+( function ( $ ) {
+	'use strict';
+
+	// South-west and north-east corners of Nepal.
+	var NEPAL = [ [ 26.3, 80.0 ], [ 30.5, 88.25 ] ];
+	var OFFSETS = {
+		dot: { right: [ 11, 0 ], left: [ -11, 0 ], top: [ 0, -11 ], bottom: [ 0, 11 ] },
+		pin: { right: [ 14, -17 ], left: [ -14, -17 ], top: [ 0, -36 ], bottom: [ 0, 2 ] }
+	};
+
+	function safeUrl( url ) {
+		return /^(https?:\/\/|\/(?!\/))/i.test( url || '' ) ? url : '';
+	}
+
+	function fail( el, message ) {
+		var note = document.createElement( 'p' );
+
+		note.className = 'ifn-places-map__note';
+		note.textContent = message;
+		el.innerHTML = '';
+		el.appendChild( note );
+	}
+
+	function start( root, el, cfg ) {
+		var L = window.L;
+
+		if ( ! L ) {
+			fail( el, cfg.unavailable );
+			return;
+		}
+
+		el.innerHTML = '';
+
+		var map = L.map( el, {
+			attributionControl: true,
+			scrollWheelZoom: false,
+			dragging: ! L.Browser.mobile,
+			tap: false,
+			maxBoundsViscosity: 1
+		} );
+
+		var bounds = L.latLngBounds( NEPAL );
+		var loaded = 0;
+		var errors = 0;
+		var style = 'pin' === cfg.marker ? 'pin' : 'dot';
+		var markers = [];
+
+		map.attributionControl.setPrefix( false );
+
+		L.tileLayer( cfg.tiles, {
+			maxZoom: 12,
+			attribution: cfg.attribution
+		} )
+			.on( 'tileload', function () {
+				loaded++;
+			} )
+			.on( 'tileerror', function () {
+				errors++;
+
+				if ( 0 === loaded && errors >= 4 ) {
+					fail( el, cfg.unavailable );
+				}
+			} )
+			.addTo( map );
+
+		map.fitBounds( bounds );
+		map.setMinZoom( map.getBoundsZoom( bounds ) );
+		map.setMaxBounds( bounds.pad( 0.3 ) );
+
+		// The page keeps scrolling over the map until the visitor clicks it.
+		map.on( 'click', function () {
+			map.scrollWheelZoom.enable();
+		} );
+		map.on( 'mouseout', function () {
+			map.scrollWheelZoom.disable();
+		} );
+
+		( cfg.places || [] ).forEach( function ( place ) {
+			var highlight = place.highlight ? ' is-highlight' : '';
+			var url = safeUrl( place.url );
+			var icon = L.divIcon( {
+				className: 'ifn-places-map__marker ifn-places-map__marker--' + style + highlight,
+				html: '<span></span>',
+				iconSize: 'pin' === style ? [ 26, 34 ] : [ 18, 18 ],
+				iconAnchor: 'pin' === style ? [ 13, 34 ] : [ 9, 9 ]
+			} );
+			var marker = L.marker( [ place.lat, place.lng ], {
+				icon: icon,
+				keyboard: !! url,
+				riseOnHover: true
+			} ).addTo( map );
+
+			if ( place.label ) {
+				var text = document.createElement( 'span' );
+
+				text.textContent = place.label;
+				marker.bindTooltip( text, {
+					permanent: true,
+					direction: OFFSETS[ style ][ place.side ] ? place.side : 'right',
+					offset: OFFSETS[ style ][ place.side ] || OFFSETS[ style ].right,
+					className: 'ifn-places-map__label',
+					interactive: false
+				} );
+			}
+
+			if ( url ) {
+				marker.on( 'click', function () {
+					window.location.href = url;
+				} );
+			}
+
+			marker.on( 'mouseover', function () {
+				setActive( root, place.index, true );
+			} );
+			marker.on( 'mouseout', function () {
+				setActive( root, place.index, false );
+			} );
+
+			markers[ place.index ] = marker;
+		} );
+
+		// Hovering a list line lights up its marker.
+		root.querySelectorAll( '.ifn-places-map__list li' ).forEach( function ( li ) {
+			var marker = markers[ parseInt( li.getAttribute( 'data-place' ), 10 ) ];
+
+			if ( ! marker ) {
+				return;
+			}
+
+			li.addEventListener( 'mouseenter', function () {
+				if ( marker.getElement() ) {
+					marker.getElement().classList.add( 'is-active' );
+				}
+			} );
+			li.addEventListener( 'mouseleave', function () {
+				if ( marker.getElement() ) {
+					marker.getElement().classList.remove( 'is-active' );
+				}
+			} );
+		} );
+
+		if ( window.ResizeObserver ) {
+			new window.ResizeObserver( function () {
+				map.invalidateSize();
+			} ).observe( el );
+		}
+	}
+
+	function setActive( root, index, on ) {
+		var li = root.querySelector( '.ifn-places-map__list li[data-place="' + index + '"]' );
+
+		if ( li ) {
+			li.classList.toggle( 'is-active', on );
+		}
+	}
+
+	function setup( root ) {
+		var el = root.querySelector( '.ifn-places-map__map' );
+		var cfg;
+
+		if ( ! el || el.getAttribute( 'data-started' ) ) {
+			return;
+		}
+
+		try {
+			cfg = JSON.parse( el.getAttribute( 'data-config' ) );
+		} catch ( e ) {
+			return;
+		}
+
+		function go() {
+			if ( el.getAttribute( 'data-started' ) ) {
+				return;
+			}
+
+			el.setAttribute( 'data-started', '1' );
+			start( root, el, cfg );
+		}
+
+		// In the editor, and where the browser cannot watch scrolling, start at once.
+		if ( document.body.classList.contains( 'elementor-editor-active' ) || ! window.IntersectionObserver ) {
+			go();
+			return;
+		}
+
+		var observer = new window.IntersectionObserver( function ( entries ) {
+			if ( entries.some( function ( entry ) {
+				return entry.isIntersecting;
+			} ) ) {
+				observer.disconnect();
+				go();
+			}
+		}, { rootMargin: '200px' } );
+
+		observer.observe( el );
+	}
+
+	function register() {
+		window.elementorFrontend.hooks.addAction( 'frontend/element_ready/iflynepal-places-map.default', function ( $scope ) {
+			setup( $scope[ 0 ] );
+		} );
+	}
+
+	if ( window.elementorFrontend && window.elementorFrontend.hooks ) {
+		register();
+	} else {
+		$( window ).on( 'elementor/frontend/init', register );
+	}
+}( jQuery ) );
