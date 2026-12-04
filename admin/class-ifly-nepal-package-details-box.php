@@ -294,6 +294,19 @@ class IFly_Nepal_Package_Details_Box {
 			$input_type = 'time';
 		}
 
+		if ( 'time' === $input_type ) {
+			// Native time pickers cannot be emptied once set; give them a Clear.
+			printf(
+				'<span class="iflynepal-time-field"><input type="time" id="%1$s" name="%2$s" value="%3$s" /> <button type="button" class="button button-secondary" data-iflynepal-time-clear>%4$s</button></span>',
+				esc_attr( $id ),
+				esc_attr( $name ),
+				esc_attr( $value ),
+				esc_html__( 'Clear', 'iflynepal' )
+			);
+
+			return;
+		}
+
 		printf(
 			'<input type="%1$s" id="%2$s" name="%3$s" value="%4$s" />',
 			esc_attr( $input_type ),
