@@ -231,10 +231,12 @@ function iflynepal_booking_type_rows_editor_names() {
 		$names[ (string) $term->term_id ] = wp_specialchars_decode( $term->name, ENT_QUOTES );
 	}
 
+	// A handle of its own (no file), so the names do not depend on when Elementor registers its scripts.
+	wp_register_script( 'iflynepal-type-rows-editor', false, array(), IFLYNEPAL_BOOKING_VERSION, true );
+	wp_enqueue_script( 'iflynepal-type-rows-editor' );
 	wp_add_inline_script(
-		'elementor-editor',
-		'window.iflynepalTypeNames = ' . wp_json_encode( (object) $names, JSON_HEX_TAG | JSON_HEX_AMP ) . ';',
-		'before'
+		'iflynepal-type-rows-editor',
+		'window.iflynepalTypeNames = ' . wp_json_encode( (object) $names, JSON_HEX_TAG | JSON_HEX_AMP ) . ';'
 	);
 }
 add_action( 'elementor/editor/after_enqueue_scripts', 'iflynepal_booking_type_rows_editor_names' );
