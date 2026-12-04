@@ -258,27 +258,6 @@ class IFly_Nepal_Comparison_Table_Widget extends \Elementor\Widget_Base {
 		);
 
 		$this->add_control(
-			'row_header',
-			array(
-				'label'        => __( 'First cell is the row heading', 'iflynepal' ),
-				'type'         => $controls::SWITCHER,
-				'return_value' => 'yes',
-				'default'      => 'yes',
-				'description'  => __( 'Marks the first cell of each row as its heading, which helps screen readers and search engines. It is shown in bold.', 'iflynepal' ),
-				'separator'    => 'before',
-			)
-		);
-
-		$this->add_control(
-			'striped',
-			array(
-				'label'        => __( 'Alternate row shading', 'iflynepal' ),
-				'type'         => $controls::SWITCHER,
-				'return_value' => 'yes',
-			)
-		);
-
-		$this->add_control(
 			'note',
 			array(
 				'label'       => __( 'Note under the table (optional)', 'iflynepal' ),
@@ -286,16 +265,6 @@ class IFly_Nepal_Comparison_Table_Widget extends \Elementor\Widget_Base {
 				'rows'        => 3,
 				'separator'   => 'before',
 				'description' => __( 'For example: "Prices are per person. Flights are not included." Links, bold and italic are kept.', 'iflynepal' ),
-			)
-		);
-
-		$this->add_control(
-			'caption',
-			array(
-				'label'       => __( 'Table summary for screen readers (optional)', 'iflynepal' ),
-				'type'        => $controls::TEXT,
-				'label_block' => true,
-				'description' => __( 'Not shown on the page. Left empty, the heading is used.', 'iflynepal' ),
 			)
 		);
 
@@ -394,15 +363,6 @@ class IFly_Nepal_Comparison_Table_Widget extends \Elementor\Widget_Base {
 		);
 
 		$this->add_control(
-			'stripe_color',
-			array(
-				'label'     => __( 'Shading colour', 'iflynepal' ),
-				'type'      => $controls::COLOR,
-				'selectors' => array( '{{WRAPPER}} .ifn-table--striped .ifn-table__table tbody tr:nth-child(even)' => 'background-color: {{VALUE}};' ),
-			)
-		);
-
-		$this->add_control(
 			'table_radius',
 			array(
 				'label'      => __( 'Corner radius', 'iflynepal' ),
@@ -492,12 +452,9 @@ class IFly_Nepal_Comparison_Table_Widget extends \Elementor\Widget_Base {
 		$heading     = trim( (string) $settings['heading'] );
 		$intro       = trim( (string) $settings['intro'] );
 		$note        = trim( (string) $settings['note'] );
-		$summary     = trim( (string) $settings['caption'] );
-		$summary     = '' !== $summary ? $summary : ( '' !== $heading ? $heading : __( 'Comparison table', 'iflynepal' ) );
-		$row_header  = ! isset( $settings['row_header'] ) || 'yes' === $settings['row_header'];
-		$striped     = isset( $settings['striped'] ) && 'yes' === $settings['striped'];
+		$summary     = '' !== $heading ? $heading : __( 'Comparison table', 'iflynepal' );
 
-		printf( '<div class="ifn-table%s">', $striped ? ' ifn-table--striped' : '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed class names.
+		echo '<div class="ifn-table">';
 
 		if ( '' !== $heading || '' !== $intro ) {
 			printf( '<div class="ifn-table__head ifn-table__head--%s">', esc_attr( $position ) );
@@ -530,7 +487,7 @@ class IFly_Nepal_Comparison_Table_Widget extends \Elementor\Widget_Base {
 
 			foreach ( $columns as $index => $column ) {
 				$text    = isset( $row['cells'][ $index ] ) ? $row['cells'][ $index ] : '';
-				$is_head = ( 0 === $index && $row_header );
+				$is_head = ( 0 === $index );
 				$tag     = $is_head ? 'th scope="row"' : 'td';
 				$close   = $is_head ? 'th' : 'td';
 				$dot     = ( 0 === $index && '' !== $row['dot'] ) ? '<span class="ifn-table__dot" style="background:' . esc_attr( $row['dot'] ) . '" aria-hidden="true"></span>' : '';

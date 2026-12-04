@@ -104,10 +104,6 @@
 	border-bottom: 0;
 }
 
-.ifn-table--striped .ifn-table__table tbody tr:nth-child(even) {
-	background: rgba(128, 138, 150, 0.08);
-}
-
 .ifn-table__cell--left {
 	text-align: left;
 }
