@@ -1,0 +1,297 @@
+/*
+ * Adventure Cards widget.
+ * Wide package cards: photo, badge, title, text, facts with an effort meter, price.
+ * Class names are stable on purpose: the SEO team targets them from the
+ * widget's Advanced > Custom CSS.
+ */
+.ifn-adv {
+	--ifn-adv-accent: #e0a526;
+	--ifn-adv-ink: var(--iflynepal-ink, #1f2a44);
+	--ifn-adv-muted: var(--iflynepal-muted, #5b6270);
+	--ifn-adv-line: #e3e0d8;
+	--ifn-adv-columns: 2;
+	--ifn-adv-photo: 320px;
+}
+
+/* Head */
+.ifn-adv__head {
+	margin-bottom: 34px;
+}
+
+.ifn-adv__head--above {
+	display: flex;
+	flex-direction: column-reverse;
+}
+
+.ifn-adv__head--right-bottom,
+.ifn-adv__head--right-center,
+.ifn-adv__head--right-top {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 14px 30px;
+}
+
+.ifn-adv__head--right-bottom {
+	align-items: flex-end;
+}
+
+.ifn-adv__head--right-center {
+	align-items: center;
+}
+
+.ifn-adv__head--right-top {
+	align-items: flex-start;
+}
+
+.ifn-adv__heading {
+	margin: 0;
+	font-size: clamp(2rem, 4vw, 3rem);
+	line-height: 1.15;
+}
+
+.ifn-adv__intro {
+	max-width: 48ch;
+	margin: 12px 0 0;
+	color: var(--ifn-adv-muted);
+}
+
+.ifn-adv__head--above .ifn-adv__intro {
+	margin: 0 0 12px;
+}
+
+.ifn-adv__head--right-bottom .ifn-adv__intro,
+.ifn-adv__head--right-center .ifn-adv__intro,
+.ifn-adv__head--right-top .ifn-adv__intro {
+	margin: 0;
+}
+
+/* Grid */
+.ifn-adv__list {
+	display: grid;
+	grid-template-columns: repeat(var(--ifn-adv-columns), minmax(0, 1fr));
+	gap: 22px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.ifn-adv__card {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	margin: 0;
+	overflow: hidden;
+	border: 1px solid var(--ifn-adv-line);
+	border-radius: 20px;
+	background: #fff;
+}
+
+.ifn-adv__card:hover {
+	border-color: var(--ifn-adv-accent);
+}
+
+/* Photo beside the text, on the left or alternating, on wide cards only. */
+.ifn-adv--side .ifn-adv__card,
+.ifn-adv--alternate .ifn-adv__card {
+	grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+}
+
+.ifn-adv--alternate .ifn-adv__card:nth-child(even) {
+	grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+}
+
+.ifn-adv--alternate .ifn-adv__card:nth-child(even) .ifn-adv__photo {
+	order: 2;
+}
+
+.ifn-adv__photo {
+	position: relative;
+	min-height: 240px;
+	height: var(--ifn-adv-photo);
+	margin: 0;
+	overflow: hidden;
+	background: #e6eae4;
+}
+
+.ifn-adv--side .ifn-adv__photo,
+.ifn-adv--alternate .ifn-adv__photo {
+	height: 100%;
+}
+
+.ifn-adv__photo img {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	object-fit: cover;
+}
+
+.ifn-adv__body {
+	display: flex;
+	flex-direction: column;
+	padding: 30px 32px;
+}
+
+.ifn-adv__badge {
+	font-size: 0.76rem;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--ifn-adv-accent);
+}
+
+.ifn-adv__title {
+	margin: 8px 0 10px;
+	font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+	line-height: 1.2;
+	font-weight: 400;
+	color: var(--ifn-adv-ink);
+}
+
+/* One link covers the card, so the card is a single target and the title stays a heading. */
+.ifn-adv__title a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.ifn-adv__title a::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+}
+
+.ifn-adv__title a:focus-visible {
+	outline: none;
+}
+
+.ifn-adv__title a:focus-visible::after {
+	outline: 3px solid var(--ifn-adv-accent);
+	outline-offset: -3px;
+	border-radius: inherit;
+}
+
+.ifn-adv__text {
+	margin: 0 0 18px;
+	color: var(--ifn-adv-muted);
+}
+
+.ifn-adv__facts {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 12px;
+	margin: 0 0 18px;
+}
+
+.ifn-adv__fact {
+	margin: 0;
+	padding: 12px;
+	border: 1px solid var(--ifn-adv-line);
+	border-radius: 12px;
+}
+
+.ifn-adv__fact dt {
+	font-size: 0.72rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--ifn-adv-muted);
+}
+
+.ifn-adv__fact dd {
+	margin: 0;
+	font-weight: 600;
+	color: var(--ifn-adv-ink);
+}
+
+.ifn-adv__effort {
+	display: flex;
+	gap: 4px;
+	margin-top: 6px;
+}
+
+.ifn-adv__effort i {
+	flex: 1;
+	height: 6px;
+	border-radius: 3px;
+	background: var(--ifn-adv-line);
+}
+
+.ifn-adv__effort i.is-on {
+	background: var(--ifn-adv-accent);
+}
+
+.ifn-adv__foot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-top: auto;
+	padding-top: 16px;
+	border-top: 1px solid var(--ifn-adv-line);
+}
+
+.ifn-adv__price {
+	font-size: 1.7rem;
+	line-height: 1.2;
+	color: var(--ifn-adv-ink);
+}
+
+.ifn-adv__price small {
+	margin-right: 6px;
+	font-size: 0.8rem;
+	color: var(--ifn-adv-muted);
+}
+
+.ifn-adv__cta {
+	padding: 10px 20px;
+	border-radius: 999px;
+	background: var(--ifn-adv-accent);
+	font-weight: 600;
+	color: #1b1b1b;
+}
+
+.ifn-adv-note {
+	margin: 0;
+	padding: 14px 16px;
+	border: 1px dashed currentColor;
+	border-radius: 10px;
+	font-size: 0.9rem;
+	opacity: 0.8;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.ifn-adv__photo img {
+		transition: transform 0.6s ease;
+	}
+
+	.ifn-adv__card:hover .ifn-adv__photo img {
+		transform: scale(1.04);
+	}
+}
+
+@media (max-width: 620px) {
+	.ifn-adv__facts {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+/* Photo beside text only while there is room; narrower, it goes back on top. */
+@media (max-width: 980px) {
+	.ifn-adv--side .ifn-adv__card,
+	.ifn-adv--alternate .ifn-adv__card,
+	.ifn-adv--alternate .ifn-adv__card:nth-child(even) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.ifn-adv--side .ifn-adv__photo,
+	.ifn-adv--alternate .ifn-adv__photo {
+		height: var(--ifn-adv-photo);
+	}
+
+	.ifn-adv--alternate .ifn-adv__card:nth-child(even) .ifn-adv__photo {
+		order: 0;
+	}
+}
