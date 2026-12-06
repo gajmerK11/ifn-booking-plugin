@@ -1,0 +1,145 @@
+/*
+ * Goal Cards widget.
+ * A bordered grid of cards: icon, need, text and links.
+ * Class names are stable on purpose: the SEO team targets them from the
+ * widget's Advanced > Custom CSS.
+ */
+.ifn-goals {
+	--ifn-goal-accent: var(--iflynepal-red, #b3263e);
+	--ifn-goal-ink: var(--iflynepal-ink, #1f2a44);
+	--ifn-goal-muted: var(--iflynepal-muted, #5b6270);
+	--ifn-goal-line: #e3e0d8;
+	--ifn-goal-columns: 3;
+}
+
+/* Head */
+.ifn-goals__head {
+	margin-bottom: 34px;
+}
+
+.ifn-goals__head--above {
+	display: flex;
+	flex-direction: column-reverse;
+}
+
+.ifn-goals__head--right-bottom,
+.ifn-goals__head--right-center,
+.ifn-goals__head--right-top {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 14px 30px;
+}
+
+.ifn-goals__head--right-bottom {
+	align-items: flex-end;
+}
+
+.ifn-goals__head--right-center {
+	align-items: center;
+}
+
+.ifn-goals__head--right-top {
+	align-items: flex-start;
+}
+
+.ifn-goals__heading {
+	margin: 0;
+	font-size: clamp(2rem, 4vw, 3rem);
+	line-height: 1.15;
+}
+
+.ifn-goals__intro {
+	max-width: 48ch;
+	margin: 12px 0 0;
+	color: var(--ifn-goal-muted);
+}
+
+.ifn-goals__head--above .ifn-goals__intro {
+	margin: 0 0 12px;
+}
+
+.ifn-goals__head--right-bottom .ifn-goals__intro,
+.ifn-goals__head--right-center .ifn-goals__intro,
+.ifn-goals__head--right-top .ifn-goals__intro {
+	margin: 0;
+}
+
+/*
+ * The grid clips to its rounded border. Each card draws its own right and bottom
+ * line as a shadow, so the lines stay right at any column count and the outer
+ * edge of the last column and row is clipped away.
+ */
+.ifn-goals__grid {
+	display: grid;
+	grid-template-columns: repeat(var(--ifn-goal-columns), minmax(0, 1fr));
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	list-style: none;
+	border: 1px solid var(--ifn-goal-line);
+	border-radius: 14px;
+	background: #fff;
+}
+
+.ifn-goals__card {
+	margin: 0;
+	padding: 24px;
+	box-shadow: 1px 0 0 0 var(--ifn-goal-line), 0 1px 0 0 var(--ifn-goal-line);
+}
+
+.ifn-goals__icon {
+	display: block;
+	margin-bottom: 12px;
+	font-size: 30px;
+	line-height: 1;
+	color: var(--ifn-goal-accent);
+}
+
+.ifn-goals__icon svg {
+	display: block;
+	width: 1em;
+	height: 1em;
+	fill: currentColor;
+}
+
+.ifn-goals__title {
+	margin: 0 0 8px;
+	font-size: 1.22rem;
+	line-height: 1.3;
+	font-weight: 400;
+	color: var(--ifn-goal-ink);
+}
+
+.ifn-goals__text {
+	margin: 0 0 10px;
+	font-size: 0.95rem;
+	color: var(--ifn-goal-muted);
+}
+
+.ifn-goals__links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 14px;
+}
+
+.ifn-goals__link {
+	font-size: 0.95rem;
+	font-weight: 600;
+	color: var(--ifn-goal-accent);
+	text-decoration: none;
+}
+
+.ifn-goals__link:hover,
+.ifn-goals__link:focus-visible {
+	text-decoration: underline;
+}
+
+.ifn-goals-note {
+	margin: 0;
+	padding: 14px 16px;
+	border: 1px dashed currentColor;
+	border-radius: 10px;
+	font-size: 0.9rem;
+	opacity: 0.8;
+}

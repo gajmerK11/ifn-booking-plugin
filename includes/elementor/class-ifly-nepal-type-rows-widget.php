@@ -185,6 +185,39 @@ class IFly_Nepal_Type_Rows_Widget extends \Elementor\Widget_Base {
 		/* ---------------------------------------------------------------- Rows. */
 		$this->start_controls_section( 'section_rows', array( 'label' => __( 'Rows', 'iflynepal' ) ) );
 
+		$this->add_control(
+			'layout',
+			array(
+				'label'       => __( 'Layout', 'iflynepal' ),
+				'type'        => $controls::SELECT,
+				'options'     => array(
+					'rows'  => __( 'Rows (image left, text, count)', 'iflynepal' ),
+					'tiles' => __( 'Tiles (photo with text over it)', 'iflynepal' ),
+				),
+				'default'     => 'rows',
+				'description' => __( 'Tiles show the small line, title, description and count over the photo. The whole tile opens the package type page.', 'iflynepal' ),
+			)
+		);
+
+		$this->add_responsive_control(
+			'tile_columns',
+			array(
+				'label'          => __( 'Tiles per row', 'iflynepal' ),
+				'type'           => $controls::SELECT,
+				'options'        => array(
+					'1' => '1',
+					'2' => '2',
+					'3' => '3',
+					'4' => '4',
+				),
+				'default'        => '3',
+				'tablet_default' => '1',
+				'mobile_default' => '1',
+				'condition'      => array( 'layout' => 'tiles' ),
+				'selectors'      => array( '{{WRAPPER}} .ifn-type-rows__list--tiles' => '--ifn-tile-columns: {{VALUE}};' ),
+			)
+		);
+
 		$repeater = new \Elementor\Repeater();
 
 		$repeater->add_control(
@@ -362,6 +395,7 @@ class IFly_Nepal_Type_Rows_Widget extends \Elementor\Widget_Base {
 				'label'      => __( 'Row padding', 'iflynepal' ),
 				'type'       => $controls::DIMENSIONS,
 				'size_units' => array( 'px', 'em' ),
+				'condition'  => array( 'layout' => 'rows' ),
 				'selectors'  => array( '{{WRAPPER}} .ifn-type-rows__row' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};' ),
 			)
 		);
@@ -378,6 +412,7 @@ class IFly_Nepal_Type_Rows_Widget extends \Elementor\Widget_Base {
 						'max' => 80,
 					),
 				),
+				'condition'  => array( 'layout' => 'rows' ),
 				'selectors'  => array( '{{WRAPPER}} .ifn-type-rows__row' => 'column-gap: {{SIZE}}{{UNIT}};' ),
 			)
 		);
@@ -394,6 +429,7 @@ class IFly_Nepal_Type_Rows_Widget extends \Elementor\Widget_Base {
 						'max' => 40,
 					),
 				),
+				'condition'  => array( 'layout' => 'rows' ),
 				'selectors'  => array( '{{WRAPPER}} .ifn-type-rows__image' => 'border-radius: {{SIZE}}{{UNIT}};' ),
 			)
 		);
@@ -403,9 +439,92 @@ class IFly_Nepal_Type_Rows_Widget extends \Elementor\Widget_Base {
 			array(
 				'label'     => __( 'Divider colour', 'iflynepal' ),
 				'type'      => $controls::COLOR,
+				'condition' => array( 'layout' => 'rows' ),
 				'selectors' => array(
 					'{{WRAPPER}} .ifn-type-rows__list, {{WRAPPER}} .ifn-type-rows__row' => 'border-color: {{VALUE}};',
 				),
+			)
+		);
+
+		$this->end_controls_section();
+
+		$this->start_controls_section(
+			'style_tiles',
+			array(
+				'label'     => __( 'Tiles layout', 'iflynepal' ),
+				'tab'       => \Elementor\Controls_Manager::TAB_STYLE,
+				'condition' => array( 'layout' => 'tiles' ),
+			)
+		);
+
+		$this->add_responsive_control(
+			'tile_ratio',
+			array(
+				'label'          => __( 'Tile shape', 'iflynepal' ),
+				'type'           => $controls::SELECT,
+				'options'        => array(
+					'3 / 4'   => __( 'Tall, 3:4', 'iflynepal' ),
+					'4 / 5'   => __( 'Tall, 4:5', 'iflynepal' ),
+					'1 / 1'   => __( 'Square', 'iflynepal' ),
+					'4 / 3'   => __( 'Wide, 4:3', 'iflynepal' ),
+					'16 / 10' => __( 'Wide, 16:10', 'iflynepal' ),
+				),
+				'default'        => '3 / 4',
+				'tablet_default' => '16 / 10',
+				'mobile_default' => '16 / 10',
+				'selectors'      => array( '{{WRAPPER}} .ifn-type-rows__list--tiles .ifn-type-rows__row' => 'aspect-ratio: {{VALUE}};' ),
+			)
+		);
+
+		$this->add_control(
+			'tile_gap',
+			array(
+				'label'      => __( 'Gap between tiles', 'iflynepal' ),
+				'type'       => $controls::SLIDER,
+				'size_units' => array( 'px' ),
+				'range'      => array(
+					'px' => array(
+						'min' => 0,
+						'max' => 60,
+					),
+				),
+				'selectors'  => array( '{{WRAPPER}} .ifn-type-rows__list--tiles' => 'gap: {{SIZE}}{{UNIT}};' ),
+			)
+		);
+
+		$this->add_control(
+			'tile_radius',
+			array(
+				'label'      => __( 'Corner radius', 'iflynepal' ),
+				'type'       => $controls::SLIDER,
+				'size_units' => array( 'px' ),
+				'range'      => array(
+					'px' => array(
+						'min' => 0,
+						'max' => 40,
+					),
+				),
+				'selectors'  => array( '{{WRAPPER}} .ifn-type-rows__list--tiles .ifn-type-rows__row' => 'border-radius: {{SIZE}}{{UNIT}};' ),
+			)
+		);
+
+		$this->add_control(
+			'tile_shade',
+			array(
+				'label'       => __( 'Shade colour behind the text', 'iflynepal' ),
+				'type'        => $controls::COLOR,
+				'selectors'   => array( '{{WRAPPER}} .ifn-type-rows__list--tiles' => '--ifn-tile-shade: {{VALUE}};' ),
+				'description' => __( 'The shade fades from this colour at the bottom to clear. Use a dark colour so the text stays readable.', 'iflynepal' ),
+			)
+		);
+
+		$this->add_control(
+			'tile_padding',
+			array(
+				'label'      => __( 'Text padding', 'iflynepal' ),
+				'type'       => $controls::DIMENSIONS,
+				'size_units' => array( 'px', 'em' ),
+				'selectors'  => array( '{{WRAPPER}} .ifn-type-rows__overlay' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};' ),
 			)
 		);
 
@@ -447,6 +566,7 @@ class IFly_Nepal_Type_Rows_Widget extends \Elementor\Widget_Base {
 
 		$heading_tag = isset( $settings['heading_tag'], $this->heading_tags()[ $settings['heading_tag'] ] ) ? $settings['heading_tag'] : 'h2';
 		$title_tag   = ( isset( $settings['title_tag'] ) && 'h2' === $settings['title_tag'] ) ? 'h2' : 'h3';
+		$tiles       = isset( $settings['layout'] ) && 'tiles' === $settings['layout'];
 		$count_one   = '' !== (string) $settings['count_one'] ? (string) $settings['count_one'] : __( 'retreat', 'iflynepal' );
 		$count_many  = '' !== (string) $settings['count_many'] ? (string) $settings['count_many'] : __( 'retreats', 'iflynepal' );
 
@@ -501,7 +621,7 @@ class IFly_Nepal_Type_Rows_Widget extends \Elementor\Widget_Base {
 			echo '</div>';
 		}
 
-		echo '<ul class="ifn-type-rows__list">';
+		printf( '<ul class="ifn-type-rows__list%s">', $tiles ? ' ifn-type-rows__list--tiles' : '' );
 
 		foreach ( $items as $item ) {
 			if ( $item['missing'] ) {
@@ -510,7 +630,7 @@ class IFly_Nepal_Type_Rows_Widget extends \Elementor\Widget_Base {
 				continue;
 			}
 
-			$this->render_row( $item['term'], $item['row'], $title_tag, $count_one, $count_many );
+			$this->render_row( $item['term'], $item['row'], $title_tag, $count_one, $count_many, $tiles );
 		}
 
 		echo '</ul></div>';
@@ -524,9 +644,10 @@ class IFly_Nepal_Type_Rows_Widget extends \Elementor\Widget_Base {
 	 * @param string  $title_tag  h2 or h3.
 	 * @param string  $count_one  Count word for one.
 	 * @param string  $count_many Count word for none or many.
+	 * @param bool    $tiles      True for the tile layout.
 	 * @return void
 	 */
-	private function render_row( $term, $row, $title_tag, $count_one, $count_many ) {
+	private function render_row( $term, $row, $title_tag, $count_one, $count_many, $tiles = false ) {
 		$title = isset( $row['title'] ) ? trim( (string) $row['title'] ) : '';
 		$title = '' !== $title ? $title : $term->name;
 		$meta  = isset( $row['meta'] ) ? trim( (string) $row['meta'] ) : '';
@@ -541,12 +662,12 @@ class IFly_Nepal_Type_Rows_Widget extends \Elementor\Widget_Base {
 
 		$image = $image_id ? wp_get_attachment_image(
 			$image_id,
-			'medium_large',
+			$tiles ? 'large' : 'medium_large',
 			false,
 			array(
 				'loading'  => 'lazy',
 				'decoding' => 'async',
-				'sizes'    => '(max-width: 760px) 130px, 200px',
+				'sizes'    => $tiles ? '(max-width: 980px) 100vw, 480px' : '(max-width: 760px) 130px, 200px',
 				'alt'      => (string) get_post_meta( $image_id, '_wp_attachment_image_alt', true ) !== '' ? (string) get_post_meta( $image_id, '_wp_attachment_image_alt', true ) : $title,
 			)
 		) : '';
@@ -554,10 +675,18 @@ class IFly_Nepal_Type_Rows_Widget extends \Elementor\Widget_Base {
 		$count = iflynepal_booking_type_rows_count( $term->term_id );
 		$link  = get_term_link( $term );
 
-		printf( '<li class="ifn-type-rows__row%s">', '' === $image ? ' ifn-type-rows__row--no-image' : '' );
+		printf(
+			'<li class="ifn-type-rows__row%1$s%2$s">',
+			'' === $image ? ' ifn-type-rows__row--no-image' : '',
+			$tiles ? ' ifn-type-rows__row--tile' : ''
+		);
 
 		if ( '' !== $image ) {
 			echo '<figure class="ifn-type-rows__image">' . $image . '</figure>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core image markup.
+		}
+
+		if ( $tiles ) {
+			echo '<div class="ifn-type-rows__overlay">';
 		}
 
 		echo '<div class="ifn-type-rows__body">';
@@ -593,6 +722,12 @@ class IFly_Nepal_Type_Rows_Widget extends \Elementor\Widget_Base {
 			);
 		}
 
-		echo '</span></li>';
+		echo '</span>';
+
+		if ( $tiles ) {
+			echo '</div>';
+		}
+
+		echo '</li>';
 	}
 }
