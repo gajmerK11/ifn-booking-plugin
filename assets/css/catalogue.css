@@ -2735,10 +2735,12 @@ body.iflynepal-type-explorer-page .site-main {
 	color: var(--ifn-x-accent);
 }
 
-.iflynepal-xcard__title {
+/* Two classes: the archive heading rules (.iflynepal-archive h3) must not win. */
+.iflynepal-xcard .iflynepal-xcard__title {
 	margin: 8px 0 10px;
 	font-size: clamp(1.6rem, 2.6vw, 2.2rem);
 	font-weight: 400;
+	letter-spacing: 0;
 	line-height: 1.15;
 	color: var(--ifn-x-ink);
 }
