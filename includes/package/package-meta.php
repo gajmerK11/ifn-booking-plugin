@@ -66,6 +66,13 @@ function iflynepal_package_detail_fields() {
 			'type'  => 'text',
 			'help'  => __( 'The second fact on the card, e.g. "Kathmandu" or "Beginner friendly".', 'iflynepal' ),
 		),
+		'effort'          => array(
+			'box'     => 'card',
+			'label'   => __( 'Physical effort', 'iflynepal' ),
+			'type'    => 'select',
+			'options' => iflynepal_package_effort_levels(),
+			'help'    => __( 'Shown as a four-bar meter on the expedition-style card. Left unset, the card shows no effort.', 'iflynepal' ),
+		),
 		'price'           => array(
 			'box'   => 'card',
 			'label' => __( 'Price', 'iflynepal' ),
@@ -327,6 +334,24 @@ function iflynepal_package_translate_types( $is_block_editor ) {
 	return $is_block_editor;
 }
 add_filter( 'use_block_editor_for_post', 'iflynepal_package_translate_types', 5001 );
+
+/**
+ * Physical effort levels a package can carry: bars lit => wording.
+ *
+ * The stored value is the number of bars, so the meter needs no lookup.
+ *
+ * @since 1.0.0
+ *
+ * @return array<string,string>
+ */
+function iflynepal_package_effort_levels() {
+	return array(
+		'1' => __( 'Low', 'iflynepal' ),
+		'2' => __( 'Low to moderate', 'iflynepal' ),
+		'3' => __( 'Moderate', 'iflynepal' ),
+		'4' => __( 'High', 'iflynepal' ),
+	);
+}
 
 /**
  * One stored package detail.

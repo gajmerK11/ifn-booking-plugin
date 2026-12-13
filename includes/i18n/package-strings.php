@@ -245,6 +245,11 @@ function iflynepal_register_package_pll_strings() {
 	// Card.
 	pll_register_string( 'Explore package (aria, with title)', 'Explore %s', $card );
 	pll_register_string( 'Explore button text', 'Explore', $card );
+	pll_register_string( 'Expedition card: length label', 'Length', $card );
+	pll_register_string( 'Expedition card: region label', 'Region', $card );
+	pll_register_string( 'Expedition card: effort label', 'Effort', $card );
+	pll_register_string( 'Expedition card: price prefix', 'From', $card );
+	pll_register_string( 'Expedition card: button text', 'View trip', $card );
 
 	// Connect form.
 	pll_register_string( 'Connect With Us', 'Connect With Us', $forms );
