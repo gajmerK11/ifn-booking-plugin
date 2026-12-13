@@ -2657,3 +2657,201 @@ a.iflynepal-departure__reserve:focus-visible {
 body.iflynepal-type-explorer-page .site-main {
 	padding-top: 70px;
 }
+
+/* ------------------------------------------------------- expedition cards */
+
+/*
+ * The wide card of the wilderness design, picked per archive with the listing
+ * widget's "Card style". Colours are variables so a template can retheme it;
+ * the defaults are the design's dark jungle palette.
+ */
+.iflynepal-cards--expedition {
+	--ifn-x-surface: #16291f;
+	--ifn-x-line: #2b4234;
+	--ifn-x-ink: #f1ebdd;
+	--ifn-x-body: #cfc9b8;
+	--ifn-x-muted: #a3a592;
+	--ifn-x-accent: #e3a93b;
+	--ifn-x-ph: #1d3428;
+	gap: 22px;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.iflynepal-card.iflynepal-xcard {
+	display: flex;
+	flex-direction: column;
+	border: 1px solid var(--ifn-x-line);
+	border-radius: 20px;
+	background: var(--ifn-x-surface);
+	color: var(--ifn-x-body);
+	box-shadow: none;
+	transform: none;
+	transition: border-color 0.2s ease;
+}
+
+.iflynepal-card.iflynepal-xcard:hover,
+.iflynepal-card.iflynepal-xcard:focus-within {
+	border-color: var(--ifn-x-accent);
+	box-shadow: none;
+	transform: none;
+}
+
+.iflynepal-xcard__media {
+	height: 320px;
+	margin: 0;
+	overflow: hidden;
+	background: var(--ifn-x-ph);
+}
+
+.iflynepal-xcard__media img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	object-fit: cover;
+	transition: transform 0.6s ease;
+}
+
+.iflynepal-xcard:hover .iflynepal-xcard__media img {
+	transform: scale(1.05);
+}
+
+.iflynepal-xcard__body {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	padding: 30px 32px;
+}
+
+.iflynepal-xcard__badge {
+	font-size: 0.76rem;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--ifn-x-accent);
+}
+
+.iflynepal-xcard__title {
+	margin: 8px 0 10px;
+	font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+	font-weight: 400;
+	line-height: 1.15;
+	color: var(--ifn-x-ink);
+}
+
+.iflynepal-xcard__title a {
+	color: inherit;
+	text-decoration: none;
+}
+
+/* The whole card is the link; the title only carries the href. */
+.iflynepal-xcard__title a::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+}
+
+.iflynepal-xcard__text {
+	margin: 0 0 18px;
+}
+
+.iflynepal-xcard__stats {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 12px;
+	margin: 0 0 18px;
+}
+
+.iflynepal-xcard__stats div {
+	padding: 12px;
+	border: 1px solid var(--ifn-x-line);
+	border-radius: 12px;
+}
+
+.iflynepal-xcard__stats dt {
+	font-size: 0.72rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--ifn-x-muted);
+}
+
+.iflynepal-xcard__stats dd {
+	margin: 0;
+	font-weight: 600;
+	color: var(--ifn-x-ink);
+}
+
+.iflynepal-xcard__meter {
+	display: flex;
+	gap: 4px;
+	margin-top: 6px;
+}
+
+.iflynepal-xcard__meter i {
+	flex: 1;
+	height: 6px;
+	border-radius: 3px;
+	background: var(--ifn-x-line);
+}
+
+.iflynepal-xcard__meter i.is-on {
+	background: var(--ifn-x-accent);
+}
+
+.iflynepal-xcard__foot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-top: auto;
+	padding-top: 16px;
+	border-top: 1px solid var(--ifn-x-line);
+}
+
+.iflynepal-xcard__price {
+	font-size: 1.7rem;
+	color: var(--ifn-x-ink);
+}
+
+.iflynepal-xcard__price small {
+	margin-right: 6px;
+	font-size: 0.8rem;
+	color: var(--ifn-x-muted);
+}
+
+.iflynepal-xcard__cta {
+	display: inline-block;
+	padding: 12px 22px;
+	border-radius: 999px;
+	background: #b3263e;
+	color: #fff;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.iflynepal-xcard:hover .iflynepal-xcard__cta {
+	filter: brightness(1.08);
+}
+
+@media (max-width: 980px) {
+	.iflynepal-cards--expedition {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.iflynepal-xcard__media {
+		height: auto;
+		min-height: 240px;
+		aspect-ratio: 16 / 10;
+	}
+}
+
+@media (max-width: 620px) {
+	.iflynepal-xcard__body {
+		padding: 22px;
+	}
+
+	.iflynepal-xcard__stats {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}

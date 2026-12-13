@@ -32,7 +32,8 @@
  * @package IFly_Nepal
  * @since   1.0.0
  *
- * @var array $args Passed by iflynepal_booking_get_part(). Holds 'term'.
+ * @var array $args Passed by iflynepal_booking_get_part(). Holds 'term' and,
+ *                   optionally, 'card_style' ('expedition' for the wide card).
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -46,6 +47,7 @@ if ( ! $iflynepal_term instanceof WP_Term ) {
 $iflynepal_id       = $iflynepal_term->term_id;
 $iflynepal_packages = iflynepal_archive_packages( $iflynepal_id, iflynepal_archive_package_limit( $iflynepal_term ) );
 $iflynepal_is_type  = 0 === (int) $iflynepal_term->parent;
+$iflynepal_wide     = isset( $args['card_style'] ) && 'expedition' === $args['card_style'];
 
 if ( empty( $iflynepal_packages ) ) {
 	return;
@@ -257,7 +259,7 @@ $iflynepal_listing_class .= empty( $iflynepal_facets ) ? ' iflynepal-listing--no
 				 * "view all" to find another six would be the same wall again.
 				 */
 				?>
-				<div class="iflynepal-cards"<?php echo $iflynepal_is_type ? ' data-iflynepal-cap="' . esc_attr( IFLYNEPAL_ARCHIVE_VISIBLE_CARDS ) . '"' : ''; ?>>
+				<div class="iflynepal-cards<?php echo $iflynepal_wide ? ' iflynepal-cards--expedition' : ''; ?>"<?php echo $iflynepal_is_type ? ' data-iflynepal-cap="' . esc_attr( IFLYNEPAL_ARCHIVE_VISIBLE_CARDS ) . '"' : ''; ?>>
 					<?php
 					$iflynepal_budgets = iflynepal_archive_budget_terms( $iflynepal_packages );
 
@@ -272,7 +274,7 @@ $iflynepal_listing_class .= empty( $iflynepal_facets ) ? ' iflynepal-listing--no
 						 * its own.
 						 */
 						iflynepal_booking_get_part(
-							'parts/card-package',
+							$iflynepal_wide ? 'parts/card-package-expedition' : 'parts/card-package',
 							array(
 								'package'        => $iflynepal_package,
 								'budget_buckets' => $iflynepal_budgets,
