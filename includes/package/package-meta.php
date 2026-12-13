@@ -69,9 +69,9 @@ function iflynepal_package_detail_fields() {
 		'effort'          => array(
 			'box'     => 'card',
 			'label'   => __( 'Physical effort', 'iflynepal' ),
-			'type'    => 'select',
+			'type'    => 'effort',
 			'options' => iflynepal_package_effort_levels(),
-			'help'    => __( 'Shown as a four-bar meter on the expedition-style card. Left unset, the card shows no effort.', 'iflynepal' ),
+			'help'    => __( 'Use the arrows: 1 to 4 bars on the expedition-style card. 0 means not set, and the card shows no effort.', 'iflynepal' ),
 		),
 		'price'           => array(
 			'box'   => 'card',
@@ -453,6 +453,12 @@ function iflynepal_package_sanitize_value( $value, $type, $field = array() ) {
 			 * button by the gateway at render time.
 			 */
 			return (string) absint( $value );
+
+		case 'effort':
+			// The number of bars lit. Anything outside 1 to 4, including 0, is "not set".
+			$level = (int) $value;
+
+			return $level >= 1 && $level <= count( iflynepal_package_effort_levels() ) ? (string) $level : '';
 
 		case 'url':
 			return esc_url_raw( trim( (string) $value ) );
