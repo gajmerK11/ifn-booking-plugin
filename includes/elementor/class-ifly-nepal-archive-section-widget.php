@@ -145,6 +145,23 @@ class IFly_Nepal_Archive_Section_Widget extends \Elementor\Widget_Base {
 			)
 		);
 
+		if ( 'listing' === $this->section['slug'] ) {
+			$this->add_control(
+				'card_style',
+				array(
+					'label'       => __( 'Card style', 'iflynepal' ),
+					'type'        => \Elementor\Controls_Manager::SELECT,
+					'options'     => array(
+						''           => __( 'Standard', 'iflynepal' ),
+						'expedition' => __( 'Expedition (wide, with effort meter)', 'iflynepal' ),
+					),
+					'default'     => '',
+					'separator'   => 'before',
+					'description' => __( 'Expedition cards show length, region and the package\'s Physical effort.', 'iflynepal' ),
+				)
+			);
+		}
+
 		$this->end_controls_section();
 	}
 
@@ -204,8 +221,14 @@ class IFly_Nepal_Archive_Section_Widget extends \Elementor\Widget_Base {
 			return;
 		}
 
+		$args = array( 'term' => $term );
+
+		if ( 'listing' === $section['slug'] && 'expedition' === $this->get_settings_for_display( 'card_style' ) ) {
+			$args['card_style'] = 'expedition';
+		}
+
 		echo '<div class="iflynepal-archive">';
-		iflynepal_booking_get_part( $section['part'], array( 'term' => $term ) );
+		iflynepal_booking_get_part( $section['part'], $args );
 		echo '</div>';
 	}
 }
