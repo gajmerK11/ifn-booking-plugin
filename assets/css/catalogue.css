@@ -2677,8 +2677,12 @@ body.iflynepal-type-explorer-page .site-main {
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.iflynepal-card.iflynepal-xcard {
+/* Not on a card the filters hid: display would override their display:none. */
+.iflynepal-card.iflynepal-xcard:not(.is-hidden):not(.is-capped) {
 	display: flex;
+}
+
+.iflynepal-card.iflynepal-xcard {
 	flex-direction: column;
 	border: 1px solid var(--ifn-x-line);
 	border-radius: 20px;
