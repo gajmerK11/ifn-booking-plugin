@@ -108,7 +108,9 @@ class IFly_Nepal_Package_Details_Meta_Box {
 			);
 			echo '<td>';
 
-			if ( 'text' === $field['type'] ) {
+			if ( 'effort' === $field['type'] ) {
+				$this->render_effort( $id, self::ID . '[' . $key . ']', (int) $value, $field['options'] );
+			} elseif ( 'text' === $field['type'] ) {
 				printf(
 					'<input type="text" id="%1$s" name="%2$s" value="%3$s" />',
 					esc_attr( $id ),
@@ -136,6 +138,59 @@ class IFly_Nepal_Package_Details_Meta_Box {
 		echo '</div>';
 
 		$this->print_styles();
+	}
+
+	/**
+	 * A number stepper with a four-bar meter that follows it.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $id     Input ID.
+	 * @param string $name   Input name.
+	 * @param int    $level  Stored level, 0 when not set.
+	 * @param array  $levels Wording by level, keyed 1 upwards.
+	 * @return void
+	 */
+	private function render_effort( $id, $name, $level, $levels ) {
+		$max   = count( $levels );
+		$level = max( 0, min( $max, $level ) );
+		$words = array( 0 => __( 'Not set', 'iflynepal' ) ) + $levels;
+		?>
+		<div class="iflynepal-effort" data-words="<?php echo esc_attr( wp_json_encode( array_values( $words ) ) ); ?>">
+			<input type="number" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" min="0" max="<?php echo esc_attr( $max ); ?>" step="1" value="<?php echo esc_attr( $level ); ?>" inputmode="numeric" />
+			<span class="iflynepal-effort__meter" aria-hidden="true">
+				<?php for ( $bar = 1; $bar <= $max; $bar++ ) : ?>
+					<i<?php echo $bar <= $level ? ' class="is-on"' : ''; ?>></i>
+				<?php endfor; ?>
+			</span>
+			<output for="<?php echo esc_attr( $id ); ?>" class="iflynepal-effort__word"><?php echo esc_html( $words[ $level ] ); ?></output>
+		</div>
+		<script>
+			( function () {
+				var box = document.getElementById( <?php echo wp_json_encode( $id ); ?> ).parentNode;
+				var input = box.querySelector( 'input' );
+				var bars = box.querySelectorAll( 'i' );
+				var word = box.querySelector( 'output' );
+				var words = JSON.parse( box.getAttribute( 'data-words' ) );
+
+				function paint() {
+					var level = Math.max( 0, Math.min( bars.length, parseInt( input.value, 10 ) || 0 ) );
+
+					bars.forEach( function ( bar, i ) {
+						bar.classList.toggle( 'is-on', i < level );
+					} );
+					word.textContent = words[ level ];
+				}
+
+				input.addEventListener( 'input', paint );
+				// A typed number outside the range is pulled back into it on leaving the box.
+				input.addEventListener( 'change', function () {
+					input.value = Math.max( 0, Math.min( bars.length, parseInt( input.value, 10 ) || 0 ) );
+					paint();
+				} );
+			}() );
+		</script>
+		<?php
 	}
 
 	/**
@@ -228,6 +283,46 @@ class IFly_Nepal_Package_Details_Meta_Box {
 
 			.iflynepal-package-fields .form-table .description {
 				margin: 6px 0 0;
+			}
+
+			.iflynepal-effort {
+				display: flex;
+				align-items: center;
+				gap: 14px;
+				flex-wrap: wrap;
+			}
+
+			.iflynepal-effort input {
+				width: 80px;
+				padding: 8px 10px;
+				font-size: 15px;
+			}
+
+			/* Keep the up and down arrows visible, not only on hover. */
+			.iflynepal-effort input::-webkit-inner-spin-button {
+				opacity: 1;
+			}
+
+			.iflynepal-effort__meter {
+				display: flex;
+				gap: 4px;
+				width: 160px;
+			}
+
+			.iflynepal-effort__meter i {
+				flex: 1;
+				height: 8px;
+				border-radius: 4px;
+				background: #dcdcde;
+			}
+
+			.iflynepal-effort__meter i.is-on {
+				background: #0545a7;
+			}
+
+			.iflynepal-effort__word {
+				font-weight: 600;
+				color: #1d2327;
 			}
 		</style>
 		<?php
