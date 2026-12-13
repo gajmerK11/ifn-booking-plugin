@@ -98,8 +98,9 @@ class IFly_Nepal_Package_Details_Meta_Box {
 			 * in the stylesheet — the same rule the term screen follows.
 			 */
 			printf(
-				'<tr class="iflynepal-package-field iflynepal-package-field--%s">',
-				esc_attr( $field['type'] )
+				'<tr class="iflynepal-package-field iflynepal-package-field--%1$s"%2$s>',
+				esc_attr( $field['type'] ),
+				'effort' === $field['type'] && ! iflynepal_package_has_effort( $post->ID ) ? ' style="display:none"' : ''
 			);
 			printf(
 				'<th scope="row"><label for="%1$s">%2$s</label></th>',
@@ -181,6 +182,23 @@ class IFly_Nepal_Package_Details_Meta_Box {
 					} );
 					word.textContent = words[ level ];
 				}
+
+				// The field shows only while a Wilderness Adventure type is ticked.
+				var types = <?php echo wp_json_encode( iflynepal_package_effort_type_ids() ); ?>;
+
+				function showForType() {
+					var ticked = document.querySelectorAll( '#taxonomy-<?php echo esc_js( IFLYNEPAL_PACKAGE_TAXONOMY ); ?> input[type="checkbox"]:checked' );
+
+					box.closest( 'tr' ).style.display = Array.prototype.some.call( ticked, function ( tick ) {
+						return types.indexOf( parseInt( tick.value, 10 ) ) !== -1;
+					} ) ? '' : 'none';
+				}
+
+				document.addEventListener( 'change', function ( event ) {
+					if ( event.target.closest && event.target.closest( '#taxonomy-<?php echo esc_js( IFLYNEPAL_PACKAGE_TAXONOMY ); ?>' ) ) {
+						showForType();
+					}
+				} );
 
 				input.addEventListener( 'input', paint );
 				// A typed number outside the range is pulled back into it on leaving the box.

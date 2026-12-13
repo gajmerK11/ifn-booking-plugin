@@ -354,6 +354,40 @@ function iflynepal_package_effort_levels() {
 }
 
 /**
+ * Package types whose packages carry a physical effort: Wilderness Adventure
+ * and anything filed under it.
+ *
+ * @since 1.0.0
+ *
+ * @return int[] Term IDs, empty when the type does not exist.
+ */
+function iflynepal_package_effort_type_ids() {
+	$term = get_term_by( 'slug', 'wilderness-adventure-in-nepal', IFLYNEPAL_PACKAGE_TAXONOMY );
+
+	if ( ! $term ) {
+		return array();
+	}
+
+	$children = get_term_children( $term->term_id, IFLYNEPAL_PACKAGE_TAXONOMY );
+
+	return array_map( 'intval', array_merge( array( $term->term_id ), is_wp_error( $children ) ? array() : $children ) );
+}
+
+/**
+ * Whether a package is one that shows a physical effort.
+ *
+ * @since 1.0.0
+ *
+ * @param int $post_id Package.
+ * @return bool
+ */
+function iflynepal_package_has_effort( $post_id ) {
+	$terms = wp_get_object_terms( (int) $post_id, IFLYNEPAL_PACKAGE_TAXONOMY, array( 'fields' => 'ids' ) );
+
+	return ! is_wp_error( $terms ) && array() !== array_intersect( array_map( 'intval', $terms ), iflynepal_package_effort_type_ids() );
+}
+
+/**
  * One stored package detail.
  *
  * @since 1.0.0
